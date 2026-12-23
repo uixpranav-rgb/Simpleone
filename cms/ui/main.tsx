@@ -23,7 +23,7 @@ type Obj = { [k: string]: Json }
 const H = { "x-cms": "1" }
 const LONG = /^(description|intro|availability|subtitle|summary|paragraphs|body|text|question)$/
 // set up by the page's design, not to be typed over
-const FIXED = /^(slug|id|type|theme|titleLines|hidden|tone|embed)$/
+const FIXED = /^(slug|id|type|theme|hidden|tone|embed)$/
 const TYPES: Record<string, string> = { learnings: "What I learned", metrics: "Results", gallery: "Pictures", steps: "Steps", goals: "Key points", split: "Text and pictures", solutions: "Solutions", proscons: "Pros and cons", hmw: "How might we" }
 const HINTS: Record<string, string> = {
   meta: "The browser tab title and the description search engines and link previews show.",
@@ -34,14 +34,14 @@ const HINTS: Record<string, string> = {
   experience: "The experience list under About, newest first. Company, role and dates are shown; the initial and summary are not.",
   footer: "The name after © and the year.",
 }
-const label = (k: string | number) => (typeof k === "number" ? `#${k + 1}` : k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " "))
+const label = (k: string | number) => (k === "todo" ? "Still to write (only you see this)" : typeof k === "number" ? `#${k + 1}` : k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " "))
 const isObj = (v: Json | undefined): v is Obj => !!v && typeof v === "object" && !Array.isArray(v)
-const isDraft = (v: Json | undefined): v is { draft: string } => isObj(v) && "draft" in v // a note about what is still to be written
-const unfinished = (v: Json): boolean => isDraft(v) || (v && typeof v === "object" ? Object.values(v).some(unfinished) : false)
-const blank = (v: Json): Json => (Array.isArray(v) ? [] : isDraft(v) ? "" : isObj(v) ? Object.fromEntries(Object.keys(v).filter((k) => k !== "hidden").map((k) => [k, FIXED.test(k) ? v[k] : blank(v[k])])) : "")
+// a "todo" note marks what is still to be written; the page leaves the part out until it has words or a picture
+const unfinished = (v: Json): boolean => (isObj(v) && !!v.todo && !["text", "body", "value", "image"].some((k) => v[k])) || (v && typeof v === "object" ? Object.values(v).some(unfinished) : false)
+const blank = (v: Json): Json => (Array.isArray(v) ? [] : isObj(v) ? Object.fromEntries(Object.keys(v).filter((k) => k !== "hidden" && k !== "todo").map((k) => [k, FIXED.test(k) ? v[k] : blank(v[k])])) : "")
 /** What to call an item in a closed list: its own words, or else the kind of block it is. */
 const nameOf = (v: Obj) => {
-  const words = ["nav", "heading", "title", "company", "label", "question", "eyebrow", "text", "body", "alt", "image"].map((k) => (isDraft(v[k]) ? v[k].draft : v[k])).find((x) => typeof x === "string" && x) as string | undefined
+  const words = ["nav", "heading", "title", "company", "label", "question", "eyebrow", "text", "body", "alt", "image", "todo"].map((k) => v[k]).find((x) => typeof x === "string" && x) as string | undefined
   const kind = TYPES[String(v.type)]
   return [kind, words].filter(Boolean).join(": ").slice(0, 80) || String(v.type ?? "")
 }
@@ -113,24 +113,21 @@ function Field({ obj, k, onChange, long, path }: { obj: Obj | Json[]; k: string 
   if (Array.isArray(v)) return <List arr={v} name={String(k)} onChange={onChange} path={id} />
   if (FIXED.test(String(k)) || typeof v === "boolean" || typeof v === "number") return null
   const picture = path.startsWith("page:") && (k === "media" || k === "cover") && isObj(v)
-  if (isObj(v) && (picture || !isDraft(v))) return (
+  if (isObj(v)) return (
     <Card className="gap-4 py-4">
       <CardHeader className="flex items-center justify-between px-4"><CardTitle className="capitalize">{label(k)}</CardTitle>{picture ? <ShowHide item={v} onChange={onChange} /> : null}</CardHeader>
       <CardContent className="space-y-4 px-4">
-        {isDraft(v)
-          ? <><p className="text-muted-foreground">Still to add: {v.draft}</p><ImageField id={id} value="" onChange={(image) => set({ image, alt: "", ...("hidden" in v ? { hidden: true } : {}) })} /></>
-          : Object.keys(v).map((c) => <Field key={c} obj={v} k={c} onChange={onChange} path={id} />)}
+        {Object.keys(v).map((c) => <Field key={c} obj={v} k={c} onChange={onChange} path={id} />)}
       </CardContent>
     </Card>
   )
-  const text = isDraft(v) ? "" : String(v ?? "")
-  const hint = isDraft(v) ? "Still to write: " + v.draft : undefined
+  const text = String(v ?? "")
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="capitalize text-muted-foreground">{label(k)}</Label>
       {k === "image" ? <ImageField id={id} value={text} onChange={set} />
-        : isLong ? <Textarea id={id} value={text} placeholder={hint} onChange={(e) => set(e.target.value)} />
-        : <Input id={id} value={text} placeholder={hint} onChange={(e) => set(e.target.value)} />}
+        : isLong ? <Textarea id={id} value={text} onChange={(e) => set(e.target.value)} />
+        : <Input id={id} value={text} onChange={(e) => set(e.target.value)} />}
     </div>
   )
 }
@@ -231,7 +228,7 @@ function App() {
         </div>
         <div key={view} className="space-y-4 p-6 pb-24">
           {study
-            ? <p className="text-muted-foreground">{removed ? "This project is hidden under Projects, so it has no page right now. " : ""}Click Shown or Hidden to take an area off the page or bring it back, then Save. Parts marked Unfinished still need your words or a picture.</p>
+            ? <p className="text-muted-foreground">{removed ? "This project is hidden under Projects, so it has no page right now. " : ""}Click Shown or Hidden to take an area off the page or bring it back, then Save. Parts marked Unfinished stay off the page until they have your words or a picture.</p>
             : HINTS[view] ? <p className="text-muted-foreground">{HINTS[view]}</p> : null}
           {Array.isArray(section)
             ? <List arr={section} name={view} onChange={touch} path={view} />

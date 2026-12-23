@@ -25,3 +25,6 @@ dist-ssr
 
 # Earlier versions, kept on this computer only
 archive
+
+# Made from case-studies/ on every dev start and build
+public/work/*.html

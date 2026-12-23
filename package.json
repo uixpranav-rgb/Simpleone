@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "pages": "node scripts/build-case-studies.mjs",
+    "dev": "npm run pages && vite",
+    "build": "npm run pages && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

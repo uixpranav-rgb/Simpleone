@@ -1,9 +1,9 @@
-// Builds one static case-study page per project from case-studies/content.json into public/work/<slug>.html.
+// Builds one static page per case study from case-studies/<slug>.json into public/work/<slug>.html (made on every dev start and build).
 // Each page is standalone and always light: title and facts side by side, a big cover panel, then a contents list that stays
 // in view beside one column of text and framed screens. usage: node scripts/build-case-studies.mjs
 //
-// Content convention: any text or media field is either a plain string (real content) or {"draft": "..."}
-// (shown as a visible Draft note until replaced). Media fields may also be {"image": "/path", "alt": "..."}.
+// Left out of the pages: anything with "hidden": true, and anything that has a "todo" note but no words or picture yet.
+// Any key may be missing: Pages CMS removes the ones left empty.
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -31,49 +31,39 @@ function imageSize(src) {
   return null
 }
 
-// Anything marked "hidden": true (the editor's Shown / Hidden switch) is left out, and so is an area whose parts are all hidden.
-const off = (v) => v?.hidden || ['items', 'rows', 'blocks'].some((k) => v?.[k]?.length === 0)
+const LISTS = { goals: 'items', steps: 'items', solutions: 'items', gallery: 'items', metrics: 'items', learnings: 'items', split: 'rows' }
+const off = (v) => v?.hidden
+  || (v?.todo && !['text', 'body', 'value', 'image'].some((k) => v[k]))
+  || (LISTS[v?.type] && !v[LISTS[v.type]]?.length)
+  || (v?.nav && !v.blocks?.length)
 const shown = (v) => Array.isArray(v) ? v.map(shown).filter((x) => !off(x))
-  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => !x?.hidden).map(([k, x]) => [k, shown(x)])) : v
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => !off(x)).map(([k, x]) => [k, shown(x)])) : v
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 
-const data = shown(read('case-studies/content.json'))
 const out = path.join(root, 'public/work')
 fs.mkdirSync(out, { recursive: true })
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const isDraft = (v) => v && typeof v === 'object' && 'draft' in v
-const draftNote = (s, cls = '') => `<span class="draft ${cls}"><span class="draft__tag">Draft</span>${esc(String(s).replace(/(\w)'(\w)/g, '$1\u2019$2'))}</span>`
-// text field -> inline html (real text or draft note)
 // visible copy: typographic quotes, and a list instead of a middle-dot-joined string (Hallmark 63, F1)
 const prose = (s) => String(s).replace(/ · /g, ', ').replace(/\bre-architect/gi, 'rearchitect').replace(/([A-Za-z0-9])-(?=[A-Za-z])/g, '$1 ').replace(/(\w)'(\w)/g, '$1\u2019$2').replace(/(^|[\s(])'/g, '$1\u2018').replace(/'/g, '\u2019').replace(/(^|[\s(])"/g, '$1\u201c').replace(/"/g, '\u201d')
-const T = (v, cls = '') => (v == null ? '' : isDraft(v) ? draftNote(v.draft, cls) : esc(prose(v)))
-const P = (v, cls = 'body') => (v == null ? '' : `<p class="${cls}">${T(v)}</p>`)
+const T = (v) => (v == null ? '' : esc(prose(v)))
+const P = (v, cls = 'body') => (v ? `<p class="${cls}">${T(v)}</p>` : '')
 
-// Abstract cover art per project (inline SVG), so no borrowed imagery is needed.
-const motifs = {
-  bubbles: () => `<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${[[12, 40, 7], [24, 20, 4], [33, 48, 3], [46, 30, 10], [60, 14, 5], [68, 44, 7], [80, 24, 8], [90, 50, 4], [52, 54, 2.5], [8, 14, 2.5]].map(([x, y, r], i) => `<g class="m-float" style="--d:${i * 0.5}s"><circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width=".3" stroke-opacity=".6"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.38}" r="${r * 0.16}" fill="currentColor" opacity=".45"/></g>`).join('')}</svg>`,
-  pitch: () => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width=".45" stroke-opacity=".7">${Array.from({ length: 8 }, (_, i) => `<rect x="${i * 20}" y="0" width="10" height="100" fill="currentColor" fill-opacity=".05" stroke="none"/>`).join('')}<rect x="10" y="10" width="140" height="80"/><line x1="80" y1="10" x2="80" y2="90"/><circle cx="80" cy="50" r="13"/><rect x="10" y="30" width="20" height="40"/><rect x="130" y="30" width="20" height="40"/><g class="m-float"><rect x="110" y="16" width="16" height="10" rx="2" fill="currentColor" fill-opacity=".25" stroke="none"/><text x="118" y="23.4" font-size="6" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="600">P</text></g></svg>`,
-  blueprint: () => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width=".35">${Array.from({ length: 17 }, (_, i) => `<line x1="${i * 10}" y1="0" x2="${i * 10}" y2="100" stroke-opacity=".16"/>`).join('')}${Array.from({ length: 11 }, (_, i) => `<line x1="0" y1="${i * 10}" x2="160" y2="${i * 10}" stroke-opacity=".16"/>`).join('')}<g stroke-opacity=".75"><rect x="20" y="40" width="22" height="14" rx="2"/><rect x="57" y="40" width="22" height="14" rx="2"/><rect x="94" y="40" width="22" height="14" rx="2"/><rect x="131" y="40" width="22" height="14" rx="2"/><path d="M42 47h15M79 47h15M116 47h15" stroke-dasharray="1.5 1.5"/><circle class="m-spin" cx="31" cy="76" r="9" stroke-dasharray="3 2"/><circle cx="31" cy="76" r="4"/></g></svg>`,
-  reward: () => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width=".5"><g class="m-float"><path d="M46 28h68a4 4 0 0 1 4 4v10a8 8 0 0 0 0 16v10a4 4 0 0 1-4 4H46a4 4 0 0 1-4-4V58a8 8 0 0 0 0-16V32a4 4 0 0 1 4-4Z" fill="currentColor" fill-opacity=".1" stroke-opacity=".85"/><line x1="94" y1="31" x2="94" y2="69" stroke-dasharray="2 2" stroke-opacity=".6"/><text x="68" y="55" font-size="15" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="600">30%</text><circle cx="106" cy="50" r="6" stroke-opacity=".7"/><path d="m103.5 50 2 2 3.5-4" stroke-opacity=".9"/></g>${[[24, 24, 3], [136, 22, 4], [30, 78, 5], [132, 80, 3], [18, 50, 2]].map(([x, y, r], i) => `<circle class="m-float" style="--d:${i * 0.6}s" cx="${x}" cy="${y}" r="${r}" stroke-opacity=".45"/>`).join('')}</svg>`,
-  phone: () => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width=".5"><g class="m-float" stroke-opacity=".8"><rect x="64" y="12" width="32" height="64" rx="6"/><rect x="74" y="15" width="12" height="2.6" rx="1.3" fill="currentColor" fill-opacity=".5" stroke="none"/><rect x="68" y="24" width="24" height="12" rx="2" fill="currentColor" fill-opacity=".2" stroke="none"/><rect x="68" y="39" width="11" height="11" rx="2"/><rect x="81" y="39" width="11" height="11" rx="2"/><rect x="68" y="53" width="24" height="4" rx="2"/><rect x="68" y="60" width="16" height="4" rx="2"/></g><circle cx="30" cy="70" r="10" stroke-opacity=".35"/><circle cx="130" cy="30" r="14" stroke-opacity=".35"/></svg>`,
-}
-
-// Media panel: real image, or a placeholder showing the project's motif + a draft note.
+// Media panel: a picture or a working prototype in a frame.
 function media(m, c, cls = '') {
-  if (!m) return ''
+  if (!m?.image && !m?.embed) return ''
   if (m.embed) return `<figure class="media media--embed ${cls}"><div class="embed"><iframe src="${esc(m.embed)}" title="${esc(m.title || 'Interactive prototype')}" loading="lazy" allow="clipboard-write; autoplay"></iframe></div>${m.caption ? `<figcaption>${T(m.caption)}</figcaption>` : ''}</figure>`
-  const wh = m.image ? imageSize(m.image) : null
+  const wh = imageSize(m.image)
   const img = `<img src="${esc(m.image)}" alt="${esc(m.alt || '')}"${wh ? ` width="${wh[0]}" height="${wh[1]}"` : ''}${m.eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`
   // scroll: very tall screens scroll inside a frame instead of filling the page
-  const inner = m.image ? (m.scroll ? `<div class="scroll" tabindex="0" aria-label="${esc(m.alt || 'Screen')}, scrollable">${img}</div>` : img) : `<div class="ph">${motifs[c.theme.motif]().replace('<svg ', '<svg aria-hidden="true" ')}${isDraft(m) ? draftNote(m.draft) : ''}</div>`
+  const inner = (m.scroll ? `<div class="scroll" tabindex="0" aria-label="${esc(m.alt || 'Screen')}, scrollable">${img}</div>` : img)
   // bleed: the project's pictures bring their own backdrop, so they fill the panel; phone: a tall narrow screen; small: a single card
   const kind = `${c.theme.bleed ? ' media--bleed' : ''}${!wh || wh[0] > 800 ? '' : wh[1] / wh[0] > 1.5 ? ' media--phone' : ' media--small'}`
   return `<figure class="media ${cls}${kind}${m.tone ? ` media--${m.tone}` : ''}${m.fit ? ' media--fit' : ''}">${inner}${m.caption ? `<figcaption>${T(m.caption)}</figcaption>` : ''}</figure>`
 }
 
 // An UPPERCASE label and a headline open each section; later headings are subsections.
-const H = (lvl, v, cls = '') => `<h${lvl}${cls ? ` class="${cls}"` : ''}>${T(v)}</h${lvl}>`
+const H = (lvl, v, cls = '') => !v ? '' : `<h${lvl}${cls ? ` class="${cls}"` : ''}>${T(v)}</h${lvl}>`
 const blocks = {
   intro: (b, c, x) => `${H(x.first ? 2 : 3, b.heading)}${P(b.body)}`,
   heading: (b, c, x) => `${H(x.first ? 2 : 3, b.heading)}${P(b.body)}`,
@@ -106,29 +96,30 @@ function renderSection(s, c) {
 }
 
 // Pranav's own links for the footer (from the landing page content), and each project's card art
-const allProjects = read('src/content/site.json').projects
-const site = shown(read('src/content/site.json'))
-// a hidden project has no page and is not suggested on the others
-data.cases = data.cases.filter((c) => {
-  const file = `/work/${c.slug}.html`
-  if (!allProjects.some((p) => p.href === file && p.hidden)) return true
-  fs.rmSync(path.join(root, 'public', file), { force: true })
-  return false
-})
+const site = read('src/content/site.json')
+const author = site.footer.name
+// the pages follow the projects' order; a hidden project has no page and is not suggested on the others
+const order = site.projects.map((p) => p.href)
+const cases = fs.readdirSync(path.join(root, 'case-studies')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
+  .sort((a, b) => order.indexOf(`/work/${a}.html`) - order.indexOf(`/work/${b}.html`))
+  .filter((slug) => !site.projects.some((p) => p.hidden && p.href === `/work/${slug}.html`))
+  .map((slug) => ({ facts: [], sections: [], ...shown(read(`case-studies/${slug}.json`)), slug }))
+for (const c of cases) for (const s of c.sections) s.id ||= s.nav.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+for (const f of fs.readdirSync(out)) if (f.endsWith('.html')) fs.rmSync(path.join(out, f)) // every page here is made below
 const project = (c) => site.projects.find((x) => x.href === `/work/${c.slug}.html`)
 const card = (c) => {
   const p = project(c)
   const art = p ? `<span class="card__art" data-frame="${esc(p.cover.frame)}" style="background:${esc(p.cover.background)}"><img src="${esc(p.image)}" alt="" loading="lazy"></span>` : ''
-  return `<a class="card" href="/work/${esc(c.slug)}.html">${art}<span class="card__title">${esc(p ? p.title : prose(c.title))}</span><span class="card__facts"><span>${esc(c.brand)}</span>${p ? p.context.split(' · ').map((x) => `<b>${esc(x)}</b>`).join('') : ''}</span></a>`
+  return `<a class="card" href="/work/${esc(c.slug)}.html">${art}<span class="card__title">${esc(p ? p.title : prose(c.title))}</span><span class="card__facts"><span>${esc(c.brand)}</span>${p?.context ? p.context.split(' · ').map((x) => `<b>${esc(x)}</b>`).join('') : ''}</span></a>`
 }
 const link = ([k, v]) => `<a href="${esc(v)}"${/^https?:/.test(v) ? ' target="_blank" rel="noreferrer"' : ''}>${k}</a>`
 
-data.cases.forEach((c, idx) => {
-  const more = data.cases.slice(idx + 1).concat(data.cases.slice(0, idx)).slice(0, 2)
+cases.forEach((c, idx) => {
+  const more = cases.slice(idx + 1).concat(cases.slice(0, idx)).slice(0, 2)
   const t = c.theme
   const toc = c.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.nav)}</a></li>`).join('')
   // Values listed with ' · ' become a short list; single values stay plain text
-  const factVal = (v) => typeof v === 'string' && v.includes(' · ') ? v.split(' · ').map((x) => esc(prose(x))).join('<br>') : T(v, 'draft--inline')
+  const factVal = (v) => typeof v === 'string' && v.includes(' · ') ? v.split(' · ').map((x) => esc(prose(x))).join('<br>') : T(v)
   const facts = c.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${factVal(f.value)}</dd></div>`).join('')
   const L = site.links
   const html = `<!doctype html>
@@ -136,8 +127,8 @@ data.cases.forEach((c, idx) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(prose(c.title))} | ${esc(data.author)}</title>
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, description: c.summary, author: { '@type': 'Person', name: data.author } }).replace(/</g, '\\u003c')}</script>
+<title>${esc(prose(c.title))} | ${esc(author)}</title>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, description: c.summary, author: { '@type': 'Person', name: author } }).replace(/</g, '\\u003c')}</script>
 <meta name="description" content="${esc(c.summary)}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(prose(c.title))}">
@@ -149,10 +140,10 @@ data.cases.forEach((c, idx) => {
 <link rel="stylesheet" href="/work/case.css">
 <style>:root{--accent:${t.accent};--soft:${t.soft};--deep:${t.deep};--tile:${project(c)?.cover.background || t.soft}}</style>
 </head>
-<body class="motif-${t.motif}">
+<body>
 <script>document.documentElement.classList.add('js')</script>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="bar"><div><a class="signature" href="/" aria-label="${esc(data.author)}, home"></a><p class="bar__clock"><span class="sr">My local time: </span><span id="clock"></span> IST</p></div><nav aria-label="Site"><a href="/#projects">Work</a><a href="/#about">About</a>${L.resume ? `<a href="${esc(L.resume)}" target="_blank" rel="noreferrer">Resume</a>` : ''}${L.email ? `<a href="mailto:${esc(L.email)}">Email</a>` : ''}</nav></header>
+<header class="bar"><div><a class="signature" href="/" aria-label="${esc(author)}, home"></a><p class="bar__clock"><span class="sr">My local time: </span><span id="clock"></span> IST</p></div><nav aria-label="Site"><a href="/#projects">Work</a><a href="/#about">About</a>${L.resume ? `<a href="${esc(L.resume)}" target="_blank" rel="noreferrer">Resume</a>` : ''}${L.email ? `<a href="mailto:${esc(L.email)}">Email</a>` : ''}</nav></header>
 <main id="main">
   <header class="head">
     <div><p class="brand">${esc(c.brand)}</p><h1>${esc(prose(c.title))}</h1><p class="lede">${esc(prose(c.summary))}</p></div>
@@ -170,7 +161,7 @@ data.cases.forEach((c, idx) => {
     <div class="cards">${more.map(card).join('')}</div>
   </section>` : ''}
 </main>
-<footer class="end">${L.email ? `<a class="end__mail" href="mailto:${esc(L.email)}">${esc(L.email)}</a>` : ''}<div><p>© ${new Date().getFullYear()} ${esc(data.author)}</p><nav aria-label="Footer">${[['Home', '/'], ['Work', '/#projects'], ['About', '/#about'], L.resume && ['Resume', L.resume], L.linkedin && ['LinkedIn', L.linkedin], L.x && ['X', L.x]].filter(Boolean).map(link).join('')}</nav></div></footer>
+<footer class="end">${L.email ? `<a class="end__mail" href="mailto:${esc(L.email)}">${esc(L.email)}</a>` : ''}<div><p>© ${new Date().getFullYear()} ${esc(author)}</p><nav aria-label="Footer">${[['Home', '/'], ['Work', '/#projects'], ['About', '/#about'], L.resume && ['Resume', L.resume], L.linkedin && ['LinkedIn', L.linkedin], L.x && ['X', L.x]].filter(Boolean).map(link).join('')}</nav></div></footer>
 <script>
 (function(){
   var clock=document.getElementById('clock'),f=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});

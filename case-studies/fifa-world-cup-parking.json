@@ -1,0 +1,353 @@
+{
+  "brand": "FIFA World Cup",
+  "title": "Designing parking for the world's biggest game",
+  "summary": "Making match-day parking one less thing to worry about.",
+  "theme": {
+    "accent": "#1c8a4c",
+    "soft": "#e5f4ea",
+    "deep": "#0f5a30"
+  },
+  "facts": [
+    {
+      "label": "Company",
+      "value": "Way.com"
+    },
+    {
+      "label": "My role",
+      "value": "Product Designer"
+    },
+    {
+      "label": "Team",
+      "value": "Product, SEO & content, engineering"
+    },
+    {
+      "label": "Platform",
+      "value": "Responsive web"
+    },
+    {
+      "label": "Year",
+      "value": "2026"
+    },
+    {
+      "label": "Recognition",
+      "value": "Best Designer Award"
+    }
+  ],
+  "sections": [
+    {
+      "id": "ordinary",
+      "nav": "The ordinary world",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Chapter 01 · The ordinary world",
+          "heading": "Every fan knows the match. Few know where to park.",
+          "body": "The FIFA World Cup 2026 ran from June 11 to July 19 across the United States, Canada and Mexico: 48 teams, 104 matches and 16 host venues. For a fan, match day means a fixed kickoff, an unfamiliar stadium and thousands of other cars heading to the same place."
+        },
+        {
+          "type": "text",
+          "body": "Way.com already ran a parking marketplace. What it didn't have was a way in that started where fans start: with the match."
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "nav": "The call",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Chapter 02 · The call",
+          "heading": "A landing page for the world's biggest game",
+          "body": "The SEO team asked for a dedicated FIFA World Cup landing page for Way's City Parking vertical: a clear call to action, search-friendly content, a responsive layout and a direct path into parking search and booking. I was the product designer, working with product, the SEO and content team, and engineering."
+        },
+        {
+          "type": "intro",
+          "heading": "Fans need a simple, reliable way to find parking near the right stadium, compare options and reserve before match day.",
+          "body": "Behind that sentence sit the questions every visitor has to answer: which stadium hosts the match, where it actually is, what parking is nearby, how far it is, what it costs, whether there's a shuttle, and what to show on arrival."
+        },
+        {
+          "type": "goals",
+          "label": "What stood in the way",
+          "items": [
+            {
+              "title": "Discovery friction",
+              "body": "Fans know the team or the date, but not always the host city or stadium."
+            },
+            {
+              "title": "Location ambiguity",
+              "body": "A stadium's name doesn't always match the city visitors expect."
+            },
+            {
+              "title": "Booking anxiety",
+              "body": "Fans want to know a space is theirs before they travel to the game."
+            }
+          ]
+        },
+        {
+          "type": "hmw",
+          "question": "…let fans start with what they already know (a date, a city or a team) and end with a parking space reserved before kickoff?"
+        }
+      ]
+    },
+    {
+      "id": "trials",
+      "nav": "The trials",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Chapter 03 · The trials",
+          "heading": "Every fan arrives with a different piece of the puzzle",
+          "body": "Some know the date they're going. Some know the city they're flying into. Some just follow a team. Forcing everyone through one door would mean making them learn the tournament schedule before they could find parking."
+        },
+        {
+          "type": "split",
+          "rows": [
+            {
+              "media": {
+                "image": "/work/fifa/match-finder.webp",
+                "alt": "Match Finder by date: June 2026 calendar with match counts per day and fixture cards with See Parking buttons",
+                "caption": "The shipped Match Finder, by date. Each day shows its match count, and every fixture card carries a local kickoff time, the stadium's real town, a starting price and \"See Parking\"."
+              },
+              "label": "Trial 1 · Where to start",
+              "heading": "Three doors instead of one",
+              "body": "I designed three entry points, by date, by city and by team, that all lead to the same place: a match, its venue and the parking around it."
+            },
+            {
+              "media": {
+                "image": "/work/fifa/stadium-grid.webp",
+                "alt": "Stadium guides: six featured venues tagged with their real town",
+                "caption": "Six featured venues, each tagged with its real town, the round it hosts and how to get there by transit."
+              },
+              "label": "Trial 2 · The wrong stadium",
+              "heading": "Name the place, not just the stadium",
+              "body": "Some venues sit outside the city their name suggests. The stadium directory pairs each venue with its host city and real location, in the same structure for every host venue, so the right ground is never a guess."
+            },
+            {
+              "media": {
+                "image": "/work/fifa/stadium-guide-metlife.webp",
+                "alt": "Stadium guide modal for MetLife Stadium with every fixture and local kickoff times",
+                "caption": "One venue in detail: matches, capacity, nearest airport, transit, the lots closest to the gates, and every fixture with its local kickoff time."
+              },
+              "label": "Trial 3 · 104 matches",
+              "heading": "Keep a dense schedule scannable",
+              "body": "The calendar marks match days and makes the selected date obvious. Each day's fixtures appear as cards with the teams, kickoff time and stadium, and each card leads straight to parking."
+            }
+          ]
+        },
+        {
+          "type": "proscons",
+          "media": {
+            "image": "/work/fifa/numbers.webp",
+            "alt": "By the numbers: a starting parking rate next to the tournament facts",
+            "caption": "A starting parking rate sits next to the tournament facts, with free cancellation called out."
+          },
+          "pros": [
+            "Shows the value of booking off-site parking in advance",
+            "Gives fans a concrete reason to plan ahead"
+          ],
+          "cons": [
+            "Prices change with match date, venue and availability, so they can never read as a guarantee"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "breakthrough",
+      "nav": "The breakthrough",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Chapter 04 · The breakthrough",
+          "heading": "Match first.",
+          "body": "The turn came from flipping the question. Instead of asking fans for a parking address, the page asks about the game and brings the parking to them. Five principles held the design together."
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "title": "Match first",
+              "body": "Start with the event, not a parking address."
+            },
+            {
+              "title": "Contextual discovery",
+              "body": "Show parking for the selected match, date and venue."
+            },
+            {
+              "title": "Clarity over complexity",
+              "body": "Make price, distance and location easy to read."
+            },
+            {
+              "title": "Confidence before conversion",
+              "body": "Explain what fans reserve and what happens on arrival."
+            },
+            {
+              "title": "Plan ahead",
+              "body": "Encourage booking before match day."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "eyebrow": "How it works",
+          "heading": "Four steps from kickoff plans to a parked car"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "title": "Pick a city or stadium",
+              "body": "Start from the match, the city or the team."
+            },
+            {
+              "title": "Compare parking",
+              "body": "Verified options near the venue, side by side."
+            },
+            {
+              "title": "Reserve online",
+              "body": "Book the space before travelling."
+            },
+            {
+              "title": "Show your pass",
+              "body": "Use the digital parking pass on arrival."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "nav": "The return",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Chapter 05 · The return",
+          "heading": "What shipped",
+          "body": "The page reads like a match-day plan. Here it is section by section, in the order a fan scrolls it."
+        },
+        {
+          "type": "solutions",
+          "items": [
+            {
+              "title": "A banner across Way's parking pages",
+              "where": "Entry point",
+              "body": "Fans already on Way see \"World Cup parking open across all 13 locations\" above the main parking search, one tap from the World Cup page.",
+              "media": {
+                "image": "/work/fifa/site-banner.webp",
+                "alt": "Entry point: A banner across Way's parking pages"
+              }
+            },
+            {
+              "title": "The match comes first",
+              "where": "Hero",
+              "body": "\"Every city. Every stadium.\" beside a featured match card with date, local kickoff time, stadium and town. The card goes straight to \"Find Parking\", and \"Find My Match\" opens the finder.",
+              "media": {
+                "image": "/work/fifa/hero.webp",
+                "alt": "Hero: The match comes first"
+              }
+            },
+            {
+              "title": "A real clock, not fake urgency",
+              "where": "Countdown",
+              "body": "A live countdown to the opening match gives fans a reason to plan ahead without pressure copy.",
+              "media": {
+                "image": "/work/fifa/countdown.webp",
+                "alt": "Countdown: A real clock, not fake urgency"
+              }
+            },
+            {
+              "title": "Three steps, shown with the product",
+              "where": "How it works",
+              "body": "Find your match, reserve your spot, walk straight in. Each step is drawn with the real UI: the finder, a lot on the map with \"0.3 mi walk · 9 min to gate\", and the confirmation.",
+              "media": {
+                "image": "/work/fifa/how-it-works.webp",
+                "alt": "How it works: Three steps, shown with the product"
+              }
+            },
+            {
+              "title": "Real distance before price",
+              "where": "Lot results",
+              "body": "A \"Showing parking for\" bar keeps the match, date and stadium in view, each one tap to change. Lot cards lead with walking time, then shuttle, amenities and the all-in total, with a map alongside.",
+              "media": {
+                "image": "/work/fifa/results.webp",
+                "alt": "Lot results: Real distance before price"
+              }
+            },
+            {
+              "title": "Proof from people who park",
+              "where": "Trust",
+              "body": "Ratings from Way.com, Google Play and the App Store, set out as plain figures with their source noted.",
+              "media": {
+                "image": "/work/fifa/trust.webp",
+                "alt": "Trust: Proof from people who park"
+              }
+            },
+            {
+              "title": "All 13 host venues",
+              "where": "All venues",
+              "body": "Every U.S. and Canadian venue, listed by tournament name, with the town it is actually in and its match count.",
+              "media": {
+                "image": "/work/fifa/stadium-guides-all.webp",
+                "alt": "All venues: All 13 host venues"
+              }
+            },
+            {
+              "title": "Close on the deadline",
+              "where": "Final call",
+              "body": "\"Kickoff is in 20 days. Your match deserves a parking plan.\" leads back to the finder.",
+              "media": {
+                "image": "/work/fifa/final-cta.webp",
+                "alt": "Final call: Close on the deadline"
+              }
+            }
+          ]
+        },
+        {
+          "type": "metrics",
+          "items": [
+            {
+              "eyebrow": "Award",
+              "text": "Best Designer Award at Way.com for design work on the FIFA World Cup 2026 parking experience."
+            },
+            {
+              "eyebrow": "Results",
+              "text": "",
+              "todo": "Add verified analytics if available: CTA clicks, searches, bookings",
+              "hidden": true
+            },
+            {
+              "eyebrow": "What I'd improve",
+              "text": "",
+              "todo": "One thing you would change or test next",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "type": "learnings",
+          "items": [
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. what designing for a fixed, global deadline taught you"
+            },
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. what working with the SEO team changed in your design"
+            },
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. what you'd do differently on the next event page"
+            }
+          ],
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "cover": {
+    "image": "/work/fifa/hero.webp",
+    "alt": "World Cup parking landing page hero: 'Every city. Every stadium.' with a featured match card"
+  }
+}

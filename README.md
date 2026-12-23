@@ -17,8 +17,8 @@ npm run build    # type-check and build into dist/
 | Colours, spacing, page basics | `src/base.css` |
 | Landing page sections | `src/components/` (`TopBar`, `Hero`, `WorkGrid`, `About`, `SimpleFooter`, each with its own CSS) |
 | Words, links and projects | `src/content/site.json` |
-| Case studies | words in `case-studies/content.json`, look in `public/work/case.css` |
-| Editor | `cms/` |
+| Case studies | words in `case-studies/*.json`, look in `public/work/case.css` |
+| Editors | `.pages.yml` (Pages CMS), `cms/` (local) |
 
 ## The hero
 
@@ -33,15 +33,14 @@ A tap on the headline or the drawing moves on to the next sentence in `hero.thou
 
 ## Editing
 
-With `npm run dev` running, open `/__cms` to change text, links, projects and images. It runs only on your own computer and is not part of the built site. `node scripts/check-cms.ts` tests its file guards.
+There are two ways to change text, links, projects and images. Both write the same files.
 
-Each case-study area, project and job has a **Shown / Hidden** button. Hidden things stay in the content files but are left out of the pages; a hidden project also loses its case-study page.
+- **[Pages CMS](https://app.pagescms.org), from anywhere.** Each save is a commit to this repository. `.pages.yml` describes the fields; a list is saved with only the keys described there, so add a new key to that file as well. Run `git pull` before working on your own computer again.
+- **The local editor.** With `npm run dev` running, open `/__cms`. It has a live preview and is not part of the built site. `node scripts/check-cms.ts` tests its file guards.
 
-The case-study pages are generated when you save. After changing `case-studies/content.json` by hand, run:
+Case-study parts, projects and jobs can be hidden. Hidden things stay in the content files but are left out of the pages; a hidden project also loses its case-study page. A part with a "still to write" note stays off the page until it has words or a picture.
 
-```bash
-node scripts/build-case-studies.mjs
-```
+The case-study pages are made from `case-studies/` on every `npm run dev` and `npm run build`, so they are not stored here. `npm run pages` makes them by hand.
 
 ## Fonts
 

@@ -16,7 +16,7 @@ export default function WorkGrid() {
               <i aria-hidden="true">↗</i>
             </div>
             <h3>{p.title}</h3>
-            <p className="work__facts"><span>{p.brand}</span>{p.context.split(' · ').map((c) => <b key={c}>{c}</b>)}</p>
+            <p className="work__facts"><span>{p.brand}</span>{p.context?.split(' · ').map((c) => <b key={c}>{c}</b>)}</p>
           </a>
         ))}
       </div>

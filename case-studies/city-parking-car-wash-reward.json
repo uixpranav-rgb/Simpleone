@@ -1,0 +1,398 @@
+{
+  "brand": "Way City Parking",
+  "title": "Turning parkers into regulars with a car wash reward",
+  "summary": "A 30% car wash reward that gives city parking customers a reason to come back to Way.",
+  "theme": {
+    "accent": "#6d4ae0",
+    "soft": "#efeafd",
+    "deep": "#3a2391"
+  },
+  "cover": {
+    "image": "/work/car-wash/web-modal-revealed.jpg",
+    "alt": "Desktop reveal modal showing the 30% off card, the WASH30 code and a Book a Car Wash button"
+  },
+  "facts": [
+    {
+      "label": "Company",
+      "value": "Way.com"
+    },
+    {
+      "label": "Product",
+      "value": "City Parking"
+    },
+    {
+      "label": "I designed",
+      "value": "Reward card · Offer card · Email · Flows & states"
+    },
+    {
+      "label": "Platform",
+      "value": "Web · Email"
+    },
+    {
+      "label": "Status",
+      "value": "In development"
+    }
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "nav": "Overview",
+      "blocks": [
+        {
+          "type": "intro",
+          "heading": "A 30% car wash reward for city parking bookers",
+          "body": "Customers who complete a city parking booking get 30% off a car wash. The goal is twofold: sell more car washes, and give people a reason to come back to Way for their next parking booking."
+        },
+        {
+          "type": "text",
+          "body": "The designs are done and the feature is in development. Its impact will be measured with a holdout test once it ships."
+        }
+      ]
+    },
+    {
+      "id": "before",
+      "nav": "Before",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Before",
+          "heading": "People park once, then disappear",
+          "body": "City parking customers book about 1.5 times on average, and many don't return simply because they don't need parking often. That leaves Way few chances to stay relevant between bookings."
+        },
+        {
+          "type": "goals",
+          "label": "What we started with",
+          "items": [
+            {
+              "title": "A rare need",
+              "body": "Parking is occasional, so there are few moments to reconnect with a customer."
+            },
+            {
+              "title": "A frequent need nearby",
+              "body": "Car washes are needed more often, and Way already sells them."
+            },
+            {
+              "title": "A banner nobody noticed",
+              "body": "Car wash reached parkers only through a generic banner on the order details page."
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "label": "Before the reward",
+          "cols": 2,
+          "items": [
+            {
+              "image": "/work/car-wash/app-thankyou-before.jpg",
+              "alt": "App thank-you page with no car wash offer",
+              "caption": "Thank-you page: nothing points to a car wash",
+              "scroll": true
+            },
+            {
+              "image": "/work/car-wash/app-listing-before.jpg",
+              "alt": "Car wash listing with no reward",
+              "caption": "Car wash listing: no link back to the parking booking"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "nav": "After",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "After",
+          "heading": "A reward, not an ad",
+          "body": "Every eligible city parking booking now ends with a personal reward: 30% off a car wash, revealed with a tap, with the code and a 'Book a car wash' button right beside it."
+        },
+        {
+          "type": "hmw",
+          "question": "…turn a one-off parking booking into a reason to come back to Way?"
+        },
+        {
+          "type": "solutions",
+          "items": [
+            {
+              "title": "Thank-you page reward card",
+              "where": "Right after booking",
+              "body": "A tap-to-reveal card shows the 30% offer, the promo code and a 'Book a car wash' button.",
+              "media": {
+                "embed": "/work/demos/car-wash-reveal/index.html",
+                "title": "Car wash reward reveal: interactive prototype",
+                "caption": "Interactive prototype I built for the app. Swipe the card or the slider to peel the wrap and reveal the reward."
+              }
+            },
+            {
+              "title": "Order details offer card",
+              "where": "Replaces the old banner",
+              "body": "The generic car wash banner becomes the same offer card, so the reward is there whenever people check their booking.",
+              "media": {
+                "image": "/work/car-wash/app-order-details.jpg",
+                "alt": "Order details page with the car wash offer card under parking instructions",
+                "caption": "Order details: the offer card sits under the parking instructions",
+                "scroll": true,
+                "fit": true
+              }
+            },
+            {
+              "title": "Post-parking email",
+              "where": "At parking checkout time",
+              "body": "One email that leads with the offer, plus a star rating and a help link.",
+              "media": {
+                "image": "/work/car-wash/email-desktop.jpg",
+                "alt": "Post-parking email leading with 30% off and the WASH30 code",
+                "caption": "Post-parking email: offer first, then a star rating and help",
+                "scroll": true,
+                "fit": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "label": "Thank-you page in the app",
+          "cols": 2,
+          "items": [
+            {
+              "image": "/work/car-wash/app-thankyou-teaser.jpg",
+              "alt": "Thank-you page with a Tap to unwrap gift card",
+              "caption": "Closed: \"Your car wash offer is waiting\"",
+              "scroll": true
+            },
+            {
+              "image": "/work/car-wash/app-thankyou-revealed.jpg",
+              "alt": "Thank-you page with the revealed WASH30 code and Book a Car Wash button",
+              "caption": "Opened: code, copy and book in one card",
+              "scroll": true
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "label": "Car wash listing",
+          "cols": 2,
+          "items": [
+            {
+              "image": "/work/car-wash/app-listing-teaser.jpg",
+              "alt": "Car wash listing with the unwrap card on top",
+              "caption": "The same gift follows people to the car wash listing"
+            },
+            {
+              "image": "/work/car-wash/app-listing-revealed.jpg",
+              "alt": "Car wash listing with the revealed code card on top",
+              "caption": "Once opened, the code stays at the top of the list"
+            }
+          ]
+        },
+        {
+          "type": "gallery",
+          "label": "On the web",
+          "cols": 2,
+          "items": [
+            {
+              "image": "/work/car-wash/web-teaser.jpg",
+              "alt": "Desktop order confirmation with a You've unlocked a surprise card",
+              "caption": "Confirmation page: the surprise card"
+            },
+            {
+              "image": "/work/car-wash/web-modal-closed.jpg",
+              "alt": "Desktop reveal modal with the wrapped green card",
+              "caption": "Reveal modal: drag the corner or click to reveal"
+            },
+            {
+              "image": "/work/car-wash/web-modal-peel.jpg",
+              "alt": "Desktop reveal modal with the card corner peeling",
+              "caption": "Peeling the wrap"
+            },
+            {
+              "image": "/work/car-wash/web-revealed.jpg",
+              "alt": "Desktop order confirmation with the code and Book A Carwash button",
+              "caption": "After the reveal, the offer stays on the page"
+            }
+          ],
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "nav": "The bridge",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "The bridge",
+          "heading": "Designing within tight, deliberate limits",
+          "body": "The scope was kept small on purpose so it could ship quickly and be measured cleanly. I designed the flows and every state around those rules."
+        },
+        {
+          "type": "heading",
+          "heading": "A moment to uncover",
+          "body": "Instead of a static coupon, the reward is revealed. Swipe the slider and the wrap peels, the card flips, and the 30% off appears with the code and a button to book."
+        },
+        {
+          "type": "gallery",
+          "label": "The reveal, frame by frame",
+          "cols": 5,
+          "items": [
+            {
+              "image": "/work/car-wash/reveal-1-swipe.jpg",
+              "alt": "Wrapped green card with Swipe to Reveal",
+              "caption": "1. Wrapped"
+            },
+            {
+              "image": "/work/car-wash/reveal-2-peel.jpg",
+              "alt": "Card corner starting to peel",
+              "caption": "2. Peel"
+            },
+            {
+              "image": "/work/car-wash/reveal-3-flip.jpg",
+              "alt": "Card mid-flip with the code below",
+              "caption": "3. Flip"
+            },
+            {
+              "image": "/work/car-wash/reveal-4-card.jpg",
+              "alt": "Silver card showing 30% off",
+              "caption": "4. Card"
+            },
+            {
+              "image": "/work/car-wash/reveal-5-offer.jpg",
+              "alt": "Gold 30% off card with WASH30 and Book a Car Wash",
+              "caption": "5. Offer"
+            }
+          ]
+        },
+        {
+          "type": "split",
+          "rows": [
+            {
+              "media": {
+                "image": "",
+                "alt": "",
+                "todo": "Figma: eligibility and holdout flow",
+                "hidden": true
+              },
+              "label": "Who sees it",
+              "heading": "Only where a car wash is possible",
+              "body": "The offer appears only in city parking markets with car wash supply. Between 10% and 20% of eligible users don't see it, so the effect on retention can be measured."
+            },
+            {
+              "media": {
+                "image": "/work/car-wash/email-mobile.jpg",
+                "alt": "Post-parking email on mobile",
+                "caption": "The email on mobile",
+                "scroll": true
+              },
+              "label": "The follow-up",
+              "heading": "One email, one message",
+              "body": "Sent at parking checkout time, the email leads with the offer and keeps everything else to a star rating and a help link."
+            },
+            {
+              "media": {
+                "image": "/work/car-wash/push-notification.jpg",
+                "alt": "Lock screen notification: Your car wash just got cheaper! Apply code WASH30 & get 30% off your next wash."
+              },
+              "label": "The nudge",
+              "heading": "The code, on the lock screen",
+              "body": "A notification carries the same code: \"Your car wash just got cheaper! Apply code WASH30 & get 30% off your next wash.\""
+            }
+          ]
+        },
+        {
+          "type": "proscons",
+          "media": {
+            "image": "/work/car-wash/state-redeemed.jpg",
+            "alt": "Redeemed state: This code can be used once per user",
+            "caption": "Redeemed: one use per user"
+          },
+          "pros": [
+            "One generic code from the existing promo dashboard, one use per user",
+            "Every step is tracked: card view, reveal, code copy, button click and redemption"
+          ],
+          "cons": [
+            "No per-user codes or auto-apply yet, so customers enter the code themselves",
+            "The code isn't voided if the parking order is cancelled"
+          ]
+        },
+        {
+          "type": "gallery",
+          "label": "When things go wrong",
+          "cols": 3,
+          "items": [
+            {
+              "image": "/work/car-wash/state-copy-error.jpg",
+              "alt": "Copy failed state asking the user to copy the code manually",
+              "caption": "Copy failed: select and copy by hand"
+            },
+            {
+              "image": "/work/car-wash/state-expired.jpg",
+              "alt": "Expired reward state",
+              "caption": "Expired: the booking isn't affected"
+            },
+            {
+              "image": "/work/car-wash/state-load-failed.jpg",
+              "alt": "Reward failed to load with a Try again button",
+              "caption": "Didn't load: try again"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "body": "Out of scope on purpose: changes to the checkout page, reminder emails, account-level eligibility, and other parking verticals (airport, monthly and event)."
+        }
+      ]
+    },
+    {
+      "id": "impact",
+      "nav": "Impact",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Impact",
+          "heading": "How success will be measured"
+        },
+        {
+          "type": "metrics",
+          "items": [
+            {
+              "eyebrow": "Status",
+              "text": "In development. The designs are done and being built."
+            },
+            {
+              "eyebrow": "Measurement plan",
+              "text": "A holdout of eligible users will show whether the reward lifts car wash sales and brings parkers back."
+            },
+            {
+              "eyebrow": "Results",
+              "text": "",
+              "todo": "Add verified results once the test reads out",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "type": "learnings",
+          "items": [
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. what designing a reward (not an ad) taught you"
+            },
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. designing for a measurable experiment"
+            },
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. what you'd add once the test results are in"
+            }
+          ],
+          "hidden": true
+        }
+      ]
+    }
+  ]
+}

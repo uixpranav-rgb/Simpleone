@@ -1,0 +1,244 @@
+{
+  "brand": "Academiq",
+  "title": "Academiq: a learning platform for real-world skills",
+  "summary": "A smart learning platform offering easy, engaging courses that help people build real-world skills and grow in their careers or passions.",
+  "theme": {
+    "accent": "#2f5bd3",
+    "soft": "#e8eefc",
+    "deep": "#1c3a8f",
+    "bleed": true
+  },
+  "cover": {
+    "image": "/work/academiq/cover.jpg",
+    "alt": "Academiq landing page on a laptop: 'Master UX Design From Scratch'"
+  },
+  "facts": [
+    {
+      "label": "Client",
+      "value": "Academiq"
+    },
+    {
+      "label": "Year",
+      "value": "2025"
+    },
+    {
+      "label": "Deliverables",
+      "value": "Website design · Logo design · Branding"
+    },
+    {
+      "label": "Main references",
+      "value": "Udemy · Coursera"
+    },
+    {
+      "label": "My role",
+      "value": "",
+      "todo": "Your role and team",
+      "hidden": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "nav": "Overview",
+      "blocks": [
+        {
+          "type": "intro",
+          "heading": "Courses that help people grow in their careers or passions",
+          "body": "Academiq is a smart learning platform offering easy, engaging courses that help people build real-world skills. The project's main goal was the learning platform itself: finding a course, learning it, and staying with it. I designed the website, the logo and the brand."
+        },
+        {
+          "type": "text",
+          "body": "",
+          "todo": "Add the brief in your words: who Academiq is for, and what was missing for them before.",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "landscape",
+      "nav": "The landscape",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Research · the landscape",
+          "heading": "Learning online already has big players",
+          "body": "Udemy and Coursera were the main references. Udemy is a marketplace with big built-in discovery. Coursera, like edX, is strongest for structured specializations, university-backed courses and AI, tech and business tracks. Around them I looked at how other platforms, many of them popular in India, approach learning."
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "title": "Self-paced & career upskilling",
+              "body": "Coursera and edX for structured tracks; Skillshare and LinkedIn Learning for subscription browsing; Great Learning, Simplilearn and upGrad for career-switch programs."
+            },
+            {
+              "title": "Free & government-backed",
+              "body": "NPTEL for engineering and STEM depth; SWAYAM's broad catalog with exam-based certificates; NASSCOM FutureSkills, eSkillIndia and TCS iON for digital and employability skills."
+            },
+            {
+              "title": "Exam prep & live classes",
+              "body": "PhysicsWallah, Unacademy and Vedantu, built around test prep and live batches rather than a broad course catalog."
+            },
+            {
+              "title": "Creator storefronts",
+              "body": "Graphy, TagMango, Classplus and Learnyst let creators and institutes own the storefront, with communities, cohorts and test series."
+            }
+          ]
+        },
+        {
+          "type": "hmw",
+          "question": "…make learning online feel easy, engaging and worth finishing, from the first course to the certificate?"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "nav": "The platform",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "The design",
+          "heading": "Find it, learn it, stay with it"
+        },
+        {
+          "type": "solutions",
+          "items": [
+            {
+              "title": "A landing page that starts with the course",
+              "where": "Landing page",
+              "body": "The hero leads with one course and two clear actions, Enroll now and See curriculum, with what's included right below: online, AI tools and a certificate.",
+              "media": {
+                "image": "/work/academiq/cover.jpg",
+                "alt": "Academiq landing page hero on a laptop"
+              }
+            },
+            {
+              "title": "A catalog built for browsing",
+              "where": "Start Learning Today",
+              "body": "Category chips from skill development to exam prep sit above course cards that show the rating, the instructor, Premium, Live and Featured badges, and the price with its original price struck through.",
+              "media": {
+                "image": "/work/academiq/catalog.jpg",
+                "alt": "Course catalog with category chips and course cards"
+              }
+            },
+            {
+              "title": "A dashboard that keeps you going",
+              "where": "Learner overview",
+              "body": "The learner's home shows courses, certificates and hours learned, a weekly learning goal with progress, the courses in progress with a resume button, today's schedule and recent activity.",
+              "media": {
+                "image": "/work/academiq/dashboard.jpg",
+                "alt": "Learner dashboard with progress, current courses and schedule"
+              }
+            },
+            {
+              "title": "A calendar for every kind of session",
+              "where": "My Calendar",
+              "body": "Lectures, tests, webinars and live sessions each get their own colour, with quick actions such as Prepare, Materials and Join Now on the day's items.",
+              "media": {
+                "image": "/work/academiq/calendar.jpg",
+                "alt": "Calendar with lectures, tests, webinars and live sessions"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "nav": "Community",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Learning together",
+          "heading": "A place to ask, answer and find your people",
+          "body": "Beyond courses, Academiq has a community: discussions, groups and people to follow, all in one three-column layout with filters on the left and suggestions on the right."
+        },
+        {
+          "type": "split",
+          "rows": [
+            {
+              "media": {
+                "image": "/work/academiq/discussion-thread.jpg",
+                "alt": "Discussion thread with replies"
+              },
+              "label": "Discussions",
+              "heading": "Threads organised by topic",
+              "body": "Discussions live in topic channels with replies, views and likes, can be sorted, and include an AI Assistant."
+            },
+            {
+              "media": {
+                "image": "/work/academiq/discussion-create.jpg",
+                "alt": "Create a new discussion form"
+              },
+              "label": "Asking a question",
+              "heading": "A guided way to start a discussion",
+              "body": "A new discussion takes a title, a category and formatted content with attachments. It saves automatically, and it can also be written with AI."
+            },
+            {
+              "media": {
+                "image": "/work/academiq/group-create.jpg",
+                "alt": "Create a group form with privacy settings"
+              },
+              "label": "Groups",
+              "heading": "Study groups, public or private",
+              "body": "Learners can create a group with an image, a description, a category, tags, optional group rules, and a choice of public or invite-only."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "impact",
+      "nav": "Impact",
+      "blocks": [
+        {
+          "type": "heading",
+          "eyebrow": "Impact",
+          "heading": "What came out of it"
+        },
+        {
+          "type": "metrics",
+          "items": [
+            {
+              "eyebrow": "Delivered",
+              "text": "Website design, logo design and branding for Academiq."
+            },
+            {
+              "eyebrow": "Results",
+              "text": "",
+              "todo": "Add verified results if you have them (launch, sign-ups, client feedback)",
+              "hidden": true
+            },
+            {
+              "eyebrow": "What I'd improve",
+              "text": "",
+              "todo": "One thing you would change or test next",
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "type": "learnings",
+          "items": [
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. what studying Udemy and Coursera taught you"
+            },
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. designing for both learning and community"
+            },
+            {
+              "title": "",
+              "body": "",
+              "todo": "e.g. building a brand and a product together"
+            }
+          ],
+          "hidden": true
+        }
+      ]
+    }
+  ]
+}

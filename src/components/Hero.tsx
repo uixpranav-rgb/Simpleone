@@ -8,7 +8,7 @@ import './hero.css'
  *  A tap on the headline or the drawing lets the sentence fade and the next thought surface, word by word. */
 export default function Hero() {
   const { hero } = site
-  const thoughts = [hero.title, ...hero.thoughts].filter((t) => t.trim())
+  const thoughts = [hero.title, ...(hero.thoughts ?? [])].filter((t) => t.trim())
   const [taps, setTaps] = useState(0)
   const next = () => setTaps((n) => n + 1)
   const thought = (n: number) => thoughts[n % thoughts.length]

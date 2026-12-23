@@ -1,5 +1,5 @@
 // Local CMS: an editor at /__cms (React + shadcn/ui in cms/ui; Tailwind loads on that page only) while `npm run dev` runs. It writes src/content/site.json,
-// case-studies/content.json (and makes the pages in public/work from it) and images into public/uploads. Dev server only: nothing of it ships in the build.
+// case-studies/*.json (and makes the pages in public/work from it) and images into public/uploads. Dev server only: nothing of it ships in the build.
 import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -9,7 +9,7 @@ import type { Plugin } from 'vite'
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const CONTENT = path.join(root, 'src/content/site.json')
-const CASES = path.join(root, 'case-studies/content.json')
+const CASES = path.join(root, 'case-studies')
 const UPLOADS = path.join(root, 'public/uploads')
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif'])
 const MAX_UPLOAD = 15 * 1024 * 1024
@@ -70,13 +70,16 @@ export default function cms(): Plugin {
             return send(res, 200, html, 'text/html; charset=utf-8')
           }
           if (url.pathname === '/__cms/api/content') {
-            const old = [CONTENT, CASES].map((f) => fs.readFileSync(f, 'utf8')), cur = old.map((t) => JSON.parse(t))
-            if (!write) return send(res, 200, { site: cur[0], studies: cur[1] })
+            const files = [CONTENT, ...fs.readdirSync(CASES).filter((f) => f.endsWith('.json')).sort().map((f) => path.join(CASES, f))]
+            const old = files.map((f) => fs.readFileSync(f, 'utf8')), [site, ...rest] = old.map((t) => JSON.parse(t))
+            const slug = (i: number) => path.basename(files[i + 1], '.json')
+            const studies = { cases: rest.map((c, i) => ({ slug: slug(i), ...c })) }
+            if (!write) return send(res, 200, { site: { ...site, links: { ...site.links, resume: site.links.resume ?? '' } }, studies }) // Pages CMS drops the key when it is empty
             const next = JSON.parse((await body(req, 5_000_000)).toString('utf8'))
             // keep the shape the site expects: the same sections and the same case studies, no stray ones
-            if (shape(next?.site) !== shape(cur[0]) || shape(next?.studies) !== shape(cur[1])) return send(res, 400, { error: 'sections or case studies are missing' })
-            const put = (texts: string[]) => [CONTENT, CASES].forEach((f, i) => { if (fs.readFileSync(f, 'utf8') !== texts[i]) fs.writeFileSync(f, texts[i]) })
-            put([next.site, next.studies].map((v) => JSON.stringify(v, null, 2) + '\n'))
+            if (shape(next?.site) !== shape(site) || shape(next?.studies) !== shape(studies)) return send(res, 400, { error: 'sections or case studies are missing' })
+            const put = (texts: string[]) => files.forEach((f, i) => { if (fs.readFileSync(f, 'utf8') !== texts[i]) fs.writeFileSync(f, texts[i]) })
+            put([next.site, ...rest.map((_, i) => ({ ...next.studies.cases.find((c: { slug: string }) => c.slug === slug(i)), slug: undefined }))].map((v) => JSON.stringify(v, null, 2) + '\n'))
             try { await build() } catch (e) { put(old); await build(); throw e } // never leave the site half saved
             return send(res, 200, { ok: true })
           }

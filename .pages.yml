@@ -1,0 +1,270 @@
+# Setup for Pages CMS (https://app.pagescms.org). It describes src/content/site.json and case-studies/*.json.
+# A list is saved with only the keys described here, so a new key in those files must be added here too.
+media:
+  input: public/work
+  output: /work
+  categories: [image]
+  rename: safe
+
+settings:
+  content:
+    merge: true # keep keys that are not described here
+
+components:
+  hidden: { type: boolean, label: Hide from the site, default: false }
+  todo: { type: text, label: Still to write, description: A note to yourself. Never shown on the site. }
+  picture:
+    type: object
+    collapsible: { collapsed: true }
+    fields:
+      - { name: image, label: Image, type: image }
+      - { name: alt, label: What the picture shows, description: "For people who can't see it, and for search engines.", type: string }
+      - { name: caption, label: Caption, type: string }
+      - { name: scroll, label: Scroll inside a frame, description: For very tall screens., type: boolean }
+      - { name: fit, label: Show at its own size, type: boolean }
+      - { name: embed, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: todo, component: todo }
+      - { name: hidden, component: hidden }
+
+content:
+  - name: landing
+    label: Landing page
+    icon: Home01
+    type: file
+    path: src/content/site.json
+    fields:
+      - name: hero
+        label: Hero
+        type: object
+        collapsible: { collapsed: false }
+        fields:
+          - { name: title, label: Headline, description: About 22 letters fit on a phone., type: string, required: true }
+          - { name: thoughts, label: Other headlines, description: A tap on the headline or the drawing shows the next one., type: string, list: true }
+          - { name: status, label: Status, type: string, required: true }
+          - { name: lead, label: "About line, start", type: string, required: true }
+          - { name: accent, label: "About line, end", type: string, required: true }
+          - { name: location, label: Location, type: string, required: true }
+          - { name: now, label: Now at, type: string, required: true }
+          - { name: subtitle, label: Line beside "Selected work", type: text, required: true }
+      - name: projects
+        label: Projects
+        type: object
+        list: { min: 1, collapsible: { collapsed: true, summary: "{fields.brand}: {fields.title}" } }
+        fields:
+          - { name: hidden, label: Hide this project, description: Takes the card off the landing page and removes its case-study page., type: boolean, default: false }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: brand, label: Brand, type: string, required: true }
+          - { name: context, label: Tags, description: "Put \" · \" between them.", type: string }
+          - { name: image, label: Cover picture, type: image, required: true }
+          - { name: href, label: Link, description: "The case-study page, such as /work/academiq.html.", type: string, required: true }
+          - name: cover
+            label: Cover
+            type: object
+            fields:
+              - { name: headline, label: Short note, type: string, required: true }
+              - { name: background, label: Background, type: color, required: true }
+              - { name: ink, label: Text colour, type: color, required: true }
+              - { name: frame, label: Frame, type: select, required: true, options: { values: [window, phone] } }
+      - name: about
+        label: About
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - { name: intro, label: Intro, description: The first sentence is shown darker., type: text, required: true }
+          - { name: availability, label: Contact line, description: The LinkedIn and email links follow it., type: text, required: true }
+      - name: experience
+        label: Experience
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.company}, {fields.dates}" } }
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: company, label: Company, type: string, required: true }
+          - { name: role, label: Role, type: string, required: true }
+          - { name: dates, label: Dates, type: string, required: true }
+          - { name: summary, type: string, hidden: true }
+          - { name: initial, type: string, hidden: true }
+      - name: links
+        label: Links
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - { name: email, label: Email, type: string, required: true }
+          - { name: linkedin, label: LinkedIn, type: string, required: true }
+          - { name: x, label: X, type: string, required: true }
+          - { name: resume, label: Resume, description: Leave empty to hide the link., type: string }
+      - name: meta
+        label: Search and sharing
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - { name: title, label: Browser tab title, type: string, required: true }
+          - { name: description, label: Description, type: text, required: true }
+      - name: footer
+        label: Footer
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+
+  - name: case-studies
+    label: Case studies
+    icon: BookOpen01
+    type: collection
+    path: case-studies
+    format: json
+    filename: "{fields.title}.json"
+    subfolders: false
+    operations: { create: false, rename: false, delete: false } # each file's name is its page's address
+    view:
+      fields: [brand, title]
+      primary: brand
+      search: [brand, title]
+    fields:
+      - { name: brand, label: Brand, type: string, required: true }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: summary, label: Summary, type: text, required: true }
+      - { name: cover, label: Cover picture, component: picture }
+      - name: facts
+        label: Facts
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.label}: {fields.value}" } }
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: value, label: Value, type: string }
+          - { name: todo, component: todo }
+          - { name: hidden, component: hidden }
+      - name: sections
+        label: Sections
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.nav}" } }
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: nav, label: Name in the contents list, type: string, required: true }
+          - { name: id, type: string, hidden: true }
+          - name: blocks
+            label: Parts
+            type: block
+            blockKey: type
+            list: { collapsible: { collapsed: true, summary: "{index}. {fields.type} {fields.heading}" } }
+            blocks:
+              - name: heading
+                label: Heading
+                fields:
+                  - { name: eyebrow, label: Small label above, type: string }
+                  - { name: heading, label: Heading, type: string, required: true }
+                  - { name: body, label: Text, type: text }
+                  - { name: hidden, component: hidden }
+              - name: intro
+                label: Opening
+                fields:
+                  - { name: heading, label: Heading, type: string, required: true }
+                  - { name: body, label: Text, type: text }
+                  - { name: hidden, component: hidden }
+              - name: text
+                label: Text
+                fields:
+                  - { name: body, label: Text, type: text }
+                  - { name: todo, component: todo }
+                  - { name: hidden, component: hidden }
+              - name: goals
+                label: Key points
+                fields:
+                  - { name: label, label: Heading, type: string }
+                  - &titled
+                    name: items
+                    label: Items
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{index}. {fields.title}" } }
+                    fields:
+                      - { name: title, label: Title, type: string, required: true }
+                      - { name: body, label: Text, type: text }
+                      - { name: hidden, component: hidden }
+                  - { name: hidden, component: hidden }
+              - name: steps
+                label: Steps
+                fields:
+                  - *titled
+                  - { name: hidden, component: hidden }
+              - name: hmw
+                label: How might we
+                fields:
+                  - { name: question, label: Question, type: text, required: true }
+                  - { name: hidden, component: hidden }
+              - name: split
+                label: Text and pictures
+                fields:
+                  - name: rows
+                    label: Rows
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{index}. {fields.heading}" } }
+                    fields:
+                      - { name: label, label: Small label above, type: string }
+                      - { name: heading, label: Heading, type: string }
+                      - { name: body, label: Text, type: text }
+                      - { name: media, label: Picture, component: picture }
+                      - { name: hidden, component: hidden }
+                  - { name: hidden, component: hidden }
+              - name: solutions
+                label: Solutions
+                fields:
+                  - name: items
+                    label: Items
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{index}. {fields.title}" } }
+                    fields:
+                      - { name: title, label: Title, type: string, required: true }
+                      - { name: where, label: Where it appears, type: string }
+                      - { name: body, label: Text, type: text }
+                      - { name: media, label: Picture, component: picture }
+                      - { name: hidden, component: hidden }
+                  - { name: hidden, component: hidden }
+              - name: gallery
+                label: Pictures
+                fields:
+                  - { name: label, label: Small label above, type: string }
+                  - { name: cols, label: Columns, type: number, options: { min: 1, max: 5 } }
+                  - { name: wide, label: Wide pictures, description: "On for computer screens, off for phone screens.", type: boolean }
+                  - { name: items, label: Pictures, component: picture, list: { collapsible: { collapsed: true, summary: "{index}. {fields.alt}" } } }
+                  - { name: hidden, component: hidden }
+              - name: proscons
+                label: Pros and cons
+                fields:
+                  - { name: pros, label: Pros, type: string, list: true }
+                  - { name: media, label: Picture, component: picture }
+                  - { name: cons, label: Cons, type: string, list: true }
+                  - { name: hidden, component: hidden }
+              - name: metrics
+                label: Results
+                fields:
+                  - name: items
+                    label: Results
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{fields.eyebrow}" } }
+                    fields:
+                      - { name: eyebrow, label: Label, type: string, required: true }
+                      - { name: text, label: Text, type: text }
+                      - { name: todo, component: todo }
+                      - { name: hidden, component: hidden }
+                  - { name: hidden, component: hidden }
+              - name: learnings
+                label: What I learned
+                fields:
+                  - name: items
+                    label: Learnings
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{index}. {fields.title}" } }
+                    fields:
+                      - { name: title, label: Title, type: string }
+                      - { name: body, label: Text, type: text }
+                      - { name: todo, component: todo }
+                      - { name: hidden, component: hidden }
+                  - { name: hidden, component: hidden }
+      - name: theme
+        type: object
+        hidden: true
+        fields:
+          - { name: accent, type: string }
+          - { name: soft, type: string }
+          - { name: deep, type: string }
+          - { name: bleed, type: boolean }
