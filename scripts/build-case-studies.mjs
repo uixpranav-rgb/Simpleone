@@ -1,5 +1,5 @@
 // Builds one static page per case study from case-studies/<slug>.json into public/work/<slug>.html (made on every dev start and build).
-// Each page is standalone and always light: title and facts side by side, a big cover panel, then a contents list that stays
+// Each page is standalone and follows the site's light or dark theme (public/theme.js): title and facts side by side, a big cover panel, then a contents list that stays
 // in view beside one column of text and framed screens. usage: node scripts/build-case-studies.mjs
 //
 // Left out of the pages: anything with "hidden": true, and anything that has a "todo" note but no words or picture yet.
@@ -127,6 +127,7 @@ cases.forEach((c, idx) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/theme.js"></script>
 <title>${esc(prose(c.title))} | ${esc(author)}</title>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, description: c.summary, author: { '@type': 'Person', name: author } }).replace(/</g, '\\u003c')}</script>
 <meta name="description" content="${esc(c.summary)}">
@@ -143,7 +144,7 @@ cases.forEach((c, idx) => {
 <body>
 <script>document.documentElement.classList.add('js')</script>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="bar"><div><a class="signature" href="/" aria-label="${esc(author)}, home"></a><p class="bar__clock"><span class="sr">My local time: </span><span id="clock"></span> IST</p></div><nav aria-label="Site"><a href="/#projects">Work</a><a href="/#about">About</a>${L.resume ? `<a href="${esc(L.resume)}" target="_blank" rel="noreferrer">Resume</a>` : ''}${L.email ? `<a href="mailto:${esc(L.email)}">Email</a>` : ''}</nav></header>
+<header class="bar"><div><a class="signature" href="/" aria-label="${esc(author)}, home"></a><p class="bar__clock"><span class="sr">My local time: </span><span id="clock"></span> IST</p></div><nav aria-label="Site"><a href="/#projects">Work</a><a href="/#about">About</a>${L.resume ? `<a href="${esc(L.resume)}" target="_blank" rel="noreferrer">Resume</a>` : ''}${L.email ? `<a href="mailto:${esc(L.email)}">Email</a>` : ''}<button type="button" data-theme-switch aria-label="Switch between light and dark theme"></button></nav></header>
 <main id="main">
   <header class="head">
     <div><p class="brand">${esc(c.brand)}</p><h1>${esc(prose(c.title))}</h1><p class="lede">${esc(prose(c.summary))}</p></div>

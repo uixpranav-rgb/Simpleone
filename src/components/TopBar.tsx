@@ -2,16 +2,6 @@ import { useEffect, useState } from 'react'
 import site from '../content/site'
 import './topbar.css'
 
-/** Light to dark and back, with a short crossfade; index.html reads the saved choice before the first paint. */
-function toggleTheme() {
-  const root = document.documentElement
-  const swap = () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-    try { localStorage.setItem('theme', root.dataset.theme) } catch { /* storage is blocked: the choice lasts until the page closes */ }
-  }
-  if (!('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) swap()
-  else document.startViewTransition(swap)
-}
 const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
 
 export default function TopBar() {
@@ -35,7 +25,7 @@ export default function TopBar() {
           {site.links.resume ? <a href={site.links.resume} target="_blank" rel="noreferrer">Resume</a> : null}
           <a className="topbar__more" href={site.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
           <a href={`mailto:${site.links.email}`}>Email</a>
-          <button type="button" aria-label="Switch between light and dark theme" onClick={toggleTheme} />
+          <button type="button" data-theme-switch aria-label="Switch between light and dark theme" />{/* handled in public/theme.js */}
         </div>
       </nav>
     </header>

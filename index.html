@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pranav MP</title>
     <meta name="description" content="Pranav MP is a senior product designer who turns complex problems into simple, useful digital experiences. Based in India." />
-    <!-- set the theme before the first paint, so night mode never flashes white -->
-    <script>
-      try { var saved = localStorage.getItem('theme') } catch (e) {}
-      document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    </script>
+    <script src="/theme.js"></script>
     <link rel="preload" as="image" href="/hero/think.webp" />
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap" />

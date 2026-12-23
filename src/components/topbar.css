@@ -15,5 +15,5 @@
 :root[data-theme=dark] .topbar button::before { rotate: 180deg; }
 .topbar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 6px; }
 @media (max-width: 809.98px) { .topbar__more { display: none; } .topbar nav > div { gap: 18px; } .topbar { font-size: 15px; } }
-@media (max-width: 400px) { .topbar__clock { display: none; } }
+@media (max-width: 480px) { .topbar__clock { display: none; } }
 @media (prefers-reduced-motion: reduce) { .topbar button::before { transition: none; } }
