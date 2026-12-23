@@ -128,6 +128,7 @@ cases.forEach((c, idx) => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/theme.js"></script>
+<script src="/haptics.js" defer></script>
 <title>${esc(prose(c.title))} | ${esc(author)}</title>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, description: c.summary, author: { '@type': 'Person', name: author } }).replace(/</g, '\\u003c')}</script>
 <meta name="description" content="${esc(c.summary)}">
