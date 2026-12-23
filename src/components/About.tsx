@@ -1,4 +1,4 @@
-import site from '../content/site'
+import site, { shown } from '../content/site'
 import './landing.css'
 import './about.css'
 
@@ -17,7 +17,7 @@ export default function About() {
       </div>
       <h3>Experience</h3>
       <ol>
-        {experience.map((x, i) => <li key={i}><b>{x.company}</b><span>{x.role}</span><time>{x.dates}</time></li>)}
+        {shown(experience).map((x, i) => <li key={i}><b>{x.company}</b><span>{x.role}</span><time>{x.dates}</time></li>)}
       </ol>
     </section>
   )

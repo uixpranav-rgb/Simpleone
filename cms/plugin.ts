@@ -1,21 +1,23 @@
-// Local CMS: an editor at /__cms (React + shadcn/ui in cms/ui; Tailwind loads on that page only) while `npm run dev` runs. It writes src/content/site.json, the case-study
-// pages in public/work and images into public/uploads. Dev server only: nothing of it ships in the build.
+// Local CMS: an editor at /__cms (React + shadcn/ui in cms/ui; Tailwind loads on that page only) while `npm run dev` runs. It writes src/content/site.json,
+// case-studies/content.json (and makes the pages in public/work from it) and images into public/uploads. Dev server only: nothing of it ships in the build.
+import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { promisify } from 'node:util'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const CONTENT = path.join(root, 'src/content/site.json')
-const WORK = path.join(root, 'public/work')
+const CASES = path.join(root, 'case-studies/content.json')
 const UPLOADS = path.join(root, 'public/uploads')
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif'])
 const MAX_UPLOAD = 15 * 1024 * 1024
 
-/** A case-study page name like "academiq.html", or null. No folders, no traversal. */
-export function pageName(name: string | null) {
-  return name && /^[a-z0-9][a-z0-9-]*\.html$/.test(name) ? name : null
-}
+/** The parts of a content file that must not go missing in a save: its sections and the case studies' names. */
+export const shape = (v: { cases?: { slug: string }[] } | null) => JSON.stringify([Object.keys(v ?? {}).sort(), v?.cases?.map((c) => c?.slug).sort()])
+/** Makes the case-study pages again from the content. */
+const build = () => promisify(execFile)(process.execPath, [path.join(root, 'scripts/build-case-studies.mjs')])
 /** A safe upload file name (lowercase, dashes, image extension), or null. */
 export function uploadName(name: string | null) {
   if (!name) return null
@@ -68,26 +70,14 @@ export default function cms(): Plugin {
             return send(res, 200, html, 'text/html; charset=utf-8')
           }
           if (url.pathname === '/__cms/api/content') {
-            if (!write) return send(res, 200, JSON.parse(fs.readFileSync(CONTENT, 'utf8')))
-            const next = JSON.parse((await body(req, 2_000_000)).toString('utf8'))
-            const cur = JSON.parse(fs.readFileSync(CONTENT, 'utf8'))
-            // keep the shape the site expects: same top-level sections, no stray ones
-            const want = Object.keys(cur).sort().join(), got = Object.keys(next ?? {}).sort().join()
-            if (want !== got) return send(res, 400, { error: `sections must be: ${want}` })
-            fs.writeFileSync(CONTENT, JSON.stringify(next, null, 2) + '\n')
-            return send(res, 200, { ok: true })
-          }
-          if (url.pathname === '/__cms/api/pages') {
-            return send(res, 200, fs.readdirSync(WORK).filter((f) => pageName(f)).sort())
-          }
-          if (url.pathname === '/__cms/api/page') {
-            const name = pageName(url.searchParams.get('name'))
-            const file = name && path.join(WORK, name)
-            if (!file || !fs.existsSync(file)) return send(res, 404, { error: 'no such page' })
-            if (!write) return send(res, 200, fs.readFileSync(file, 'utf8'), 'text/plain; charset=utf-8')
-            const html = (await body(req, 5_000_000)).toString('utf8')
-            if (!/<html[\s>]/i.test(html)) return send(res, 400, { error: 'not an HTML page' })
-            fs.writeFileSync(file, html)
+            const old = [CONTENT, CASES].map((f) => fs.readFileSync(f, 'utf8')), cur = old.map((t) => JSON.parse(t))
+            if (!write) return send(res, 200, { site: cur[0], studies: cur[1] })
+            const next = JSON.parse((await body(req, 5_000_000)).toString('utf8'))
+            // keep the shape the site expects: the same sections and the same case studies, no stray ones
+            if (shape(next?.site) !== shape(cur[0]) || shape(next?.studies) !== shape(cur[1])) return send(res, 400, { error: 'sections or case studies are missing' })
+            const put = (texts: string[]) => [CONTENT, CASES].forEach((f, i) => { if (fs.readFileSync(f, 'utf8') !== texts[i]) fs.writeFileSync(f, texts[i]) })
+            put([next.site, next.studies].map((v) => JSON.stringify(v, null, 2) + '\n'))
+            try { await build() } catch (e) { put(old); await build(); throw e } // never leave the site half saved
             return send(res, 200, { ok: true })
           }
           if (url.pathname === '/__cms/api/upload' && write) {

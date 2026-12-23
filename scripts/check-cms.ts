@@ -1,9 +1,10 @@
 // Self-check for the CMS write guards: node scripts/check-cms.ts
 import assert from 'node:assert/strict'
-import { pageName, uploadName, sameOrigin } from '../cms/plugin.ts'
+import { shape, uploadName, sameOrigin } from '../cms/plugin.ts'
 
-assert.equal(pageName('academiq.html'), 'academiq.html')
-for (const bad of ['../index.html', 'a/b.html', '.html', 'x.htm', 'X.HTML', '', null]) assert.equal(pageName(bad), null, String(bad))
+const two = { cases: [{ slug: 'a' }, { slug: 'b' }] }
+assert.equal(shape(two), shape({ cases: [{ slug: 'b' }, { slug: 'a' }] })) // the order may change
+for (const bad of [{ cases: [{ slug: 'a' }] }, {}, null]) assert.notEqual(shape(bad), shape(two))
 assert.equal(uploadName('My Cover (1).PNG'), 'my-cover-1.png')
 for (const bad of ['../../etc/passwd', 'evil.html', 'x.js', '.png', null]) assert.equal(uploadName(bad), null, String(bad))
 assert.equal(uploadName('../../a.png'), 'a.png') // folders are dropped

@@ -1,4 +1,4 @@
-import site from '../content/site'
+import site, { shown } from '../content/site'
 import './landing.css'
 import './work-grid.css'
 
@@ -8,7 +8,7 @@ export default function WorkGrid() {
     <section className="sheet" id="projects" aria-labelledby="work-title">
       <div className="sheet__head"><h2 id="work-title">Selected work</h2><p>{site.hero.subtitle}</p></div>
       <div className="work">
-        {site.projects.map((p) => (
+        {shown(site.projects).map((p) => (
           <a key={p.href} className="work__card rise" href={p.href}>
             <div className="work__tile" data-frame={p.cover.frame} style={{ background: p.cover.background, color: p.cover.ink }}>
               <p className="mono">{p.cover.headline}</p>

@@ -31,7 +31,13 @@ function imageSize(src) {
   return null
 }
 
-const data = JSON.parse(fs.readFileSync(path.join(root, 'case-studies/content.json'), 'utf8'))
+// Anything marked "hidden": true (the editor's Shown / Hidden switch) is left out, and so is an area whose parts are all hidden.
+const off = (v) => v?.hidden || ['items', 'rows', 'blocks'].some((k) => v?.[k]?.length === 0)
+const shown = (v) => Array.isArray(v) ? v.map(shown).filter((x) => !off(x))
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => !x?.hidden).map(([k, x]) => [k, shown(x)])) : v
+const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
+
+const data = shown(read('case-studies/content.json'))
 const out = path.join(root, 'public/work')
 fs.mkdirSync(out, { recursive: true })
 
@@ -100,7 +106,15 @@ function renderSection(s, c) {
 }
 
 // Pranav's own links for the footer (from the landing page content), and each project's card art
-const site = JSON.parse(fs.readFileSync(path.join(root, 'src/content/site.json'), 'utf8'))
+const allProjects = read('src/content/site.json').projects
+const site = shown(read('src/content/site.json'))
+// a hidden project has no page and is not suggested on the others
+data.cases = data.cases.filter((c) => {
+  const file = `/work/${c.slug}.html`
+  if (!allProjects.some((p) => p.href === file && p.hidden)) return true
+  fs.rmSync(path.join(root, 'public', file), { force: true })
+  return false
+})
 const project = (c) => site.projects.find((x) => x.href === `/work/${c.slug}.html`)
 const card = (c) => {
   const p = project(c)
@@ -110,7 +124,7 @@ const card = (c) => {
 const link = ([k, v]) => `<a href="${esc(v)}"${/^https?:/.test(v) ? ' target="_blank" rel="noreferrer"' : ''}>${k}</a>`
 
 data.cases.forEach((c, idx) => {
-  const more = [1, 2].map((k) => data.cases[(idx + k) % data.cases.length]).filter((x) => x !== c)
+  const more = data.cases.slice(idx + 1).concat(data.cases.slice(0, idx)).slice(0, 2)
   const t = c.theme
   const toc = c.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.nav)}</a></li>`).join('')
   // Values listed with ' · ' become a short list; single values stay plain text
@@ -143,7 +157,7 @@ data.cases.forEach((c, idx) => {
   <header class="head">
     <div><p class="brand">${esc(c.brand)}</p><h1>${esc(prose(c.title))}</h1><p class="lede">${esc(prose(c.summary))}</p></div>
     <dl class="meta">${facts}</dl>
-    ${media(c.cover ? { ...c.cover, eager: true } : { draft: 'Add a hero image of the product' }, c, 'cover')}
+    ${c.cover ? media({ ...c.cover, eager: true }, c, 'cover') : ''}
   </header>
   <div class="case">
   <nav class="toc" aria-label="On this page"><ol>${toc}</ol></nav>
@@ -151,10 +165,10 @@ data.cases.forEach((c, idx) => {
   ${c.sections.map((s) => renderSection(s, c)).join('\n  ')}
   </div>
   </div>
-  <section class="more" aria-labelledby="more">
+  ${more.length ? `<section class="more" aria-labelledby="more">
     <h2 id="more">Keep reading</h2>
     <div class="cards">${more.map(card).join('')}</div>
-  </section>
+  </section>` : ''}
 </main>
 <footer class="end">${L.email ? `<a class="end__mail" href="mailto:${esc(L.email)}">${esc(L.email)}</a>` : ''}<div><p>© ${new Date().getFullYear()} ${esc(data.author)}</p><nav aria-label="Footer">${[['Home', '/'], ['Work', '/#projects'], ['About', '/#about'], L.resume && ['Resume', L.resume], L.linkedin && ['LinkedIn', L.linkedin], L.x && ['X', L.x]].filter(Boolean).map(link).join('')}</nav></div></footer>
 <script>

@@ -35,7 +35,9 @@ A tap on the headline or the drawing moves on to the next sentence in `hero.thou
 
 With `npm run dev` running, open `/__cms` to change text, links, projects and images. It runs only on your own computer and is not part of the built site. `node scripts/check-cms.ts` tests its file guards.
 
-The case-study pages are generated. After changing `case-studies/content.json` by hand, run:
+Each case-study area, project and job has a **Shown / Hidden** button. Hidden things stay in the content files but are left out of the pages; a hidden project also loses its case-study page.
+
+The case-study pages are generated when you save. After changing `case-studies/content.json` by hand, run:
 
 ```bash
 node scripts/build-case-studies.mjs
