@@ -138,6 +138,7 @@ cases.forEach((c, idx) => {
 <link rel="icon" href="/icon.png" type="image/png">
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap">
+<link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/work/case.css">
 <style>:root{--accent:${t.accent};--soft:${t.soft};--deep:${t.deep};--tile:${project(c)?.cover.background || t.soft}}</style>
 </head>

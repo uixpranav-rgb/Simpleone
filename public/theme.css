@@ -1,0 +1,10 @@
+/* Changing theme: the new colours soak in from the switch like ink into paper. ink.webp is one feathered blot that grows until its solid middle covers the page. */
+@property --ink { syntax: "<number>"; inherits: false; initial-value: 1; }
+@keyframes ink-in { from { --ink: 0; } }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  --blot: calc(var(--ink) * var(--ink-size, 1000vmax));
+  mix-blend-mode: normal;
+  mask: url(/ink.webp) no-repeat calc(var(--switch-x, 100%) - var(--blot) / 2) calc(var(--switch-y, 0px) - var(--blot) / 2) / var(--blot) var(--blot);
+  animation: ink-in 1.3s cubic-bezier(.45, .05, .55, .95) both;
+}
