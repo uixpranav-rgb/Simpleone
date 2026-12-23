@@ -1,0 +1,19 @@
+/* a slim bar with a hairline under it */
+.topbar { position: fixed; inset: 0 0 auto; z-index: 60; height: var(--bar); box-sizing: border-box; padding: 0 var(--gutter); background: var(--paper); color: var(--paper-ink); border-bottom: 1px solid var(--line); font: 400 16px/1 var(--sans); letter-spacing: -.01em; }
+.topbar nav { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.topbar nav > div { display: flex; align-items: center; gap: 22px; }
+.topbar nav > div a { padding: 14px 0; color: inherit; text-decoration: none; text-underline-offset: 6px; }
+.topbar nav > div a:hover { text-decoration: underline; }
+/* the signature file is white; a mask lets it take the ink colour in both themes (also at the page's end) */
+.topbar .signature { padding: 0; width: 66px; height: 34px; }
+.signature { background: currentColor; -webkit-mask: url(/signature.png) left / contain no-repeat; mask: url(/signature.png) left / contain no-repeat; }
+.topbar__clock { margin: 0; padding: 8px 10px; border-radius: 5px; background: var(--chip); color: var(--read-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.topbar__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.topbar button { width: 40px; height: 40px; margin-right: -12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; }
+/* half-filled disc: flips with the theme */
+.topbar button::before { content: ""; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); transition: rotate .5s cubic-bezier(.2, .8, .2, 1); }
+:root[data-theme=dark] .topbar button::before { rotate: 180deg; }
+.topbar :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 6px; }
+@media (max-width: 809.98px) { .topbar__more { display: none; } .topbar nav > div { gap: 18px; } .topbar { font-size: 15px; } }
+@media (max-width: 400px) { .topbar__clock { display: none; } }
+@media (prefers-reduced-motion: reduce) { .topbar button::before { transition: none; } }

@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "title": "Pranav MP",
+    "description": "Pranav MP is a senior product designer who turns complex problems into simple, useful digital experiences. Based in India."
+  },
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/pranavuiux/",
+    "email": "uix.pranav@gmail.com",
+    "x": "https://x.com/xuiupranav",
+    "resume": ""
+  },
+  "hero": {
+    "title": "Simple takes thought.",
+    "thoughts": [
+      "What if it was easier?",
+      "Take one thing away.",
+      "Ask why, again.",
+      "Sleep on it.",
+      "Okay, now build it."
+    ],
+    "status": "Open to opportunities",
+    "lead": "Product designer who",
+    "accent": "designs & builds.",
+    "subtitle": "Turning complex problems into simple, useful digital experiences.",
+    "location": "Based in India",
+    "now": "Way.com",
+    "previously": [
+      {
+        "label": "PromptTech",
+        "href": "https://www.linkedin.com/in/pranavuiux/"
+      },
+      {
+        "label": "UC Monks",
+        "href": "https://www.linkedin.com/in/pranavuiux/"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "title": "A fix guarantee shops can see",
+      "brand": "Way Repair Tech",
+      "context": "B2B SaaS · Auto repair",
+      "image": "/work/covers/repair-tech.jpg",
+      "href": "/work/repair-tech-fix-flow.html",
+      "cover": {
+        "headline": "30 minutes, on the clock",
+        "background": "#cdeedd",
+        "ink": "#0d4534",
+        "frame": "window"
+      }
+    },
+    {
+      "title": "Parking for the biggest game",
+      "brand": "FIFA World Cup",
+      "context": "Best Designer Award",
+      "image": "/work/fifa/hero.webp",
+      "href": "/work/fifa-world-cup-parking.html",
+      "cover": {
+        "headline": "Match day, parking sorted",
+        "background": "#ffe9a8",
+        "ink": "#4d3700",
+        "frame": "window"
+      }
+    },
+    {
+      "title": "Turning parkers into regulars",
+      "brand": "Way City Parking",
+      "context": "Retention · Cross-sell · Rewards",
+      "image": "/work/car-wash/reveal-5-offer.jpg",
+      "href": "/work/city-parking-car-wash-reward.html",
+      "cover": {
+        "headline": "Park today, save on a wash",
+        "background": "#ded4fb",
+        "ink": "#33206f",
+        "frame": "phone"
+      }
+    },
+    {
+      "title": "Learning that builds real skills",
+      "brand": "Academiq",
+      "context": "Website · Logo · Branding",
+      "image": "/work/covers/academiq.jpg",
+      "href": "/work/academiq.html",
+      "cover": {
+        "headline": "Real skills, one course at a time",
+        "background": "#fcd7cd",
+        "ink": "#5e2415",
+        "frame": "window"
+      }
+    }
+  ],
+  "about": {
+    "intro": "Hi, I'm Pranav. I design digital products across SaaS, automotive and consumer apps. I think in systems, design with purpose, and leave room for creativity.",
+    "availability": "I'm open to opportunities and collaborations. Reach out on"
+  },
+  "experience": [
+    {
+      "initial": "W",
+      "company": "Way.com",
+      "role": "Senior Product Designer",
+      "summary": "Designing automotive products and SaaS experiences",
+      "dates": "2025 - Now"
+    },
+    {
+      "initial": "F",
+      "company": "Freelance",
+      "role": "UI/UX Designer",
+      "summary": "Independent UI/UX design projects",
+      "dates": "2025"
+    },
+    {
+      "initial": "P",
+      "company": "PromptTech",
+      "role": "Product Designer",
+      "summary": "Building intuitive digital product experiences",
+      "dates": "2023 - 2025"
+    },
+    {
+      "initial": "U",
+      "company": "UC Monks",
+      "role": "UI/UX Designer",
+      "summary": "Crafting meaningful digital interfaces",
+      "dates": "2022 - 2023"
+    }
+  ],
+  "footer": {
+    "name": "Pranav MP"
+  }
+}

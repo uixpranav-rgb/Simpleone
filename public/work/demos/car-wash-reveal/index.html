@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>Car Wash Reveal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --brand-primary: #101223;
+    --text-primary: #15172e;
+    --text-secondary: #555963;
+    --text-tertiary: #717683;
+    --text-green: #05614c;
+    --surface-base: #ffffff;
+    --stroke-base-2: #d3d5d9;
+    --button-secondary: #f1f2f9;
+    --scrim: rgba(11, 12, 26, 0.48);
+    --page-bg: #e9eaee;
+    --stage-bg: #1e1e1e;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  .device { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .device img { -webkit-user-drag: none; pointer-events: none; }
+  .device button { -webkit-touch-callout: none; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--stage-bg);
+    font-family: Inter, system-ui, sans-serif;
+    display: grid;
+    place-items: center;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+  }
+
+  /* ---------- device frame ---------- */
+  .device {
+    --k: 1;                                   /* design scale, set by fit() from the screen size */
+    position: relative;
+    width: min(375px, 100vw);
+    height: min(812px, 100vh);
+    height: min(812px, 100dvh);
+    overflow: hidden;
+    background: var(--page-bg);
+    border-radius: 28px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  /* on a phone the experience fills the whole screen; on desktop it sits in a 375x812 frame */
+  @media (max-width: 500px), (pointer: coarse) and (max-width: 900px) {
+    body { background: var(--page-bg); }
+    .device { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+    .topnav .statusbar { height: env(safe-area-inset-top, 0px); }
+    .topnav .statusbar > span { display: none !important; }
+  }
+
+  /* ---------- Order completed page (Figma 282:34432), behind the sheet ---------- */
+  .page { position: absolute; inset: 0; background: #fff; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; color: var(--text-primary); }
+  .topnav { position: sticky; top: 0; z-index: 3; background: rgba(255,255,255,.7);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid #f3f5f9; }
+  .statusbar { height: 44px; position: relative; font: 600 15px/18px -apple-system, "SF Pro Text", system-ui, sans-serif; color: #000; }
+  .statusbar .time { position: absolute; left: 27px; top: 14px; width: 42px; text-align: center; }
+  .statusbar .icons { position: absolute; right: 14.67px; top: 17px; display: flex; align-items: flex-start; gap: 4.7px; }
+  .statusbar .icons img { display: block; }
+  .topnav .bar { height: 66px; position: relative; border-bottom: 1px solid #f3f5f9; display: grid; place-items: center;
+    font: 600 16px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .topnav .x { position: absolute; right: 6px; top: 9px; width: 48px; height: 48px; display: grid; place-items: center;
+    background: none; border: 0; padding: 0; cursor: pointer; }
+  .topnav .x img { width: 20px; height: 20px; display: block; }
+  .oc { padding: 20px 20px calc(32px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+  .oc-title { margin: 0 0 20px; font: 700 34px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .oc-title span { display: block; font-weight: 600; font-size: 24px; }
+  .oc-body { display: flex; flex-direction: column; gap: 32px; }
+  .summary { display: flex; flex-direction: column; gap: 20px; }
+  .summary .what { display: flex; flex-direction: column; gap: 8px; }
+  .summary h3 { margin: 0; font: 600 18px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .summary .when { margin: 0; font: 700 14px/1.4 "Plus Jakarta Sans", sans-serif; color: var(--text-tertiary); }
+  .summary .stack12 { display: flex; flex-direction: column; gap: 12px; }
+  .orderno { background: #f8f8fc; border-radius: 4px; padding: 8px; font: 500 14px/1.4 Inter, sans-serif; color: var(--text-secondary); }
+  .orderno b { font-weight: 600; color: var(--text-primary); margin-left: 4px; }
+  .lot { display: flex; border: 1px solid #e9eaec; border-radius: 4px; overflow: hidden; background: #fff; }
+  .lot .img { width: 100px; flex: none; position: relative; overflow: hidden; }
+  .lot .img img { position: absolute; top: 0; bottom: 0; height: 100%; width: 156.59px; left: calc(50% + 7.94px);
+    transform: translateX(-50%); object-fit: cover; }
+  .lot .content { flex: 1; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .lot h4, .gas h4 { margin: 0; font: 600 15px/1.4 Inter, sans-serif; }
+  .meta { display: flex; gap: 8px; align-items: center; font: 500 14px/1.4 Inter, sans-serif; color: var(--text-secondary); white-space: nowrap; }
+  .meta > span { display: flex; align-items: center; gap: 4px; }
+  .meta .dist { width: 107px; } .meta .rate { width: 86px; }
+  .ico14 { width: 14px; height: 14px; flex: none; position: relative; display: block; }
+  .ico14 > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ico-locf { overflow: hidden; }
+  .ico-locf > i { position: absolute; inset: 12.01% 19.35%; }
+  .ico-locf > i > i { position: absolute; inset: -7.05% -8.74% -2.45% -8.74%; }
+  .ico-locf img { display: block; width: 100%; height: 100%; }
+  .ico14.rot img { transform: rotate(90deg); }
+
+  .wayplus { position: relative; overflow: hidden; border: 1px solid #e9eaec; border-radius: 8px; background: #fff; }
+  .wayplus .blob { position: absolute; width: 604.76px; height: 574.525px; pointer-events: none; }
+  .wayplus .blob.a { left: -358.08px; top: -316.84px; } .wayplus .blob.b { left: -7.78px; top: 220.22px; }
+  .wp-head { position: relative; padding: 14px 12px; border-bottom: 1px solid #d3d5d9; display: flex; gap: 10px; align-items: center; }
+  .wp-head img { width: 37px; height: 37px; display: block; }
+  .wp-head b { display: block; font: 700 16px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .wp-head small { display: block; font: 400 12px/1.4 Inter, sans-serif; color: var(--text-secondary); margin-top: 2px; }
+  .wp-body { position: relative; padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; }
+  .benefits { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .benefits li { display: flex; gap: 8px; align-items: center; font: 500 14px/1.4 Inter, sans-serif; }
+  .benefits li img { width: 20px; height: 20px; display: block; flex: none; }
+  .linkbtn { margin-left: 20px; height: 34px; padding: 12px; border: 0; background: none; cursor: pointer; align-self: flex-start;
+    font: 600 14px/1 "Plus Jakarta Sans", sans-serif; color: var(--text-primary); text-decoration: underline; text-decoration-skip-ink: none; }
+  .savings { background: #f1f2f9; border-radius: 8px; padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+  .savings .cost { padding-bottom: 12px; border-bottom: 1px solid #e9eaec; font: 400 12px/1.4 Inter, sans-serif; }
+  .savings .cost b { font-weight: 600; }
+  .savings .pot { display: flex; flex-direction: column; gap: 4px; font: 400 12px/1.4 Inter, sans-serif; color: var(--text-secondary); }
+  .savings .pot p { margin: 0; color: var(--text-primary); font: 500 13px/1.4 Inter, sans-serif; }
+  .savings .pot p strong { font: 700 20px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .wp-foot { position: relative; border-top: 1px solid #d3d5d9; padding: 12px; display: flex; align-items: flex-end; }
+  .wp-foot .price { flex: 1; display: flex; flex-direction: column; gap: 4px; font: 400 12px/1.4 Inter, sans-serif; color: var(--text-tertiary); }
+  .wp-foot .price div { display: flex; gap: 4px; align-items: center; font: 400 14px/1.4 Inter, sans-serif; }
+  .wp-foot .price s { font-size: 16px; color: var(--text-primary); }
+  .wp-foot .price b { font: 500 16px/1.4 Inter, sans-serif; color: var(--text-primary); }
+  .btn-wayplus { height: 34px; padding: 0 12px; border: 0; border-radius: 6px; cursor: pointer; color: #fff;
+    background-image: linear-gradient(-34.91deg, #975cff 9.77%, #4b7fff 86.35%); font: 700 14px/1 "Plus Jakarta Sans", sans-serif; }
+
+  .gas-sec h3 { margin: 0 0 20px; font: 600 18px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .gas-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px;
+    scrollbar-width: none; scroll-padding: 0 20px; }
+  .gas-row::-webkit-scrollbar { display: none; }
+  .gas { flex: 0 0 min(335px, calc(100vw - 40px)); scroll-snap-align: start; border: 1px solid #e9eaec; border-radius: 8px;
+    overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .gas .main { display: flex; }
+  .gas .img { width: 100px; flex: none; position: relative; overflow: hidden; background: #f3f5f9; }
+  .gas .img > img { position: absolute; top: 0; bottom: -8.94%; height: 108.94%; width: 192px; left: calc(50% + 23px);
+    transform: translateX(-50%); object-fit: cover; }
+  .gas .fav { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .gas .fav img { display: block; width: 24px; height: 24px; }
+  .gas .content { flex: 1; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .gas .titles { display: flex; flex-direction: column; gap: 4px; }
+  .gas .priceRow { display: flex; align-items: flex-end; justify-content: space-between; }
+  .gas .from { display: flex; flex-direction: column; gap: 2px; font: 500 12px/1.4 Inter, sans-serif; color: var(--text-secondary); }
+  .gas .from s { font: 400 10px/1.4 Inter, sans-serif; color: var(--text-tertiary); }
+  .gas .from b { font: 700 16px/1.4 Inter, sans-serif; color: var(--text-primary); }
+  .btn-outline { height: 34px; padding: 0 12px; border: 1px solid #a0a6d4; border-radius: 6px; background: #fff; cursor: pointer;
+    font: 700 14px/1 "Plus Jakarta Sans", sans-serif; color: var(--text-primary); }
+  .gas .cash { height: 44px; padding: 12px; background: #f3f5f9; display: flex; gap: 6px; align-items: center;
+    font: 700 14px/1.4 "Plus Jakarta Sans", sans-serif; }
+  .gas .cash img { width: 20px; height: 20px; display: block; }
+  .oc-cta { display: flex; gap: 12px; }
+  .btn-mail { height: 52px; padding: 14px 16px; border: 0; border-radius: 6px; background: #f1f2f9; cursor: pointer; display: grid; place-items: center; }
+  .btn-mail i { width: 24px; height: 24px; display: grid; place-items: center; }
+  .btn-mail img { display: block; width: 17.5px; height: 15.5px; }
+  .oc-cta .btn-primary { flex: 1; width: auto; }
+
+  .scrim { position: absolute; inset: 0; background: var(--scrim); transition: opacity .35s ease; z-index: 4; }
+  .scrim.hidden { opacity: 0; pointer-events: none; }
+
+  /* ---------- sheet (node 1:1937 / 1:1884) ---------- */
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: min(calc(662px * var(--k)), calc(100% - 24px));
+    background: var(--surface-base);
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    transition: transform .45s cubic-bezier(.32,.72,0,1);
+    z-index: 5;
+  }
+  /* the surprise: the sheet springs up over the order page a moment after it loads */
+  .sheet.entering { transition: transform .62s cubic-bezier(.18,1.18,.4,1); }
+  .sheet.dismissed { transform: translateY(105%); }
+  /* the 375x662 design, scaled as one piece so the card, copy and controls keep their proportions on every phone */
+  .sheet-inner { position: absolute; left: 50%; bottom: 0; width: 375px; height: 662px;
+    transform-origin: 50% 100%; transform: translateX(-50%) scale(var(--k)); }
+  /* Sunburst centred on the card (burst point of bg-rays.png is at 406,236 of 812x491), faded out radially so no image edge
+     ever shows, and turning very slowly. */
+  .bg { position: absolute; left: 50%; top: 225px; width: 760px; height: 760px; margin: -380px 0 0 -380px; pointer-events: none;
+    -webkit-mask: radial-gradient(closest-side, #000 22%, rgba(0,0,0,.75) 48%, transparent 92%);
+            mask: radial-gradient(closest-side, #000 22%, rgba(0,0,0,.75) 48%, transparent 92%); }
+  .rays { position: absolute; left: calc(50% - 406px); top: calc(50% - 236px); width: 812px; height: 491px; user-select: none;
+    transform-origin: 406px 236px; transform: scale(1.5); animation: spin 120s linear infinite; }
+  @keyframes spin { from { transform: scale(1.5) rotate(0deg) } to { transform: scale(1.5) rotate(360deg) } }
+  .revealed .rays { animation-duration: 70s; }
+  .grabber { position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--surface-base); z-index: 5; }
+  .close {
+    position: absolute; top: 13px; right: 12px; width: 44px; height: 44px; border-radius: 22px; border: 0;
+    background: var(--surface-base); display: grid; place-items: center; cursor: pointer; z-index: 5;
+  }
+  .close img { width: 16px; height: 16px; }
+
+  /* ---------- card stage ---------- */
+  .stage { position: absolute; left: 0; top: 0; width: 100%; height: 400px; }
+  .card-wrap { position: absolute; left: calc(50% - 187.5px); top: 0; width: 375px; height: 400px; }
+  /* animate the children, not the wrapper: a transformed wrapper would isolate the canvas's darken blend from the rays */
+  .card-wrap.float > #card, .card-wrap.float > #fx { animation: float 4.2s ease-in-out infinite; }
+  /* before the reveal the card gives a little "something's inside" rattle every few seconds */
+  .card-wrap.float.tease > #card, .card-wrap.float.tease > #fx {
+    animation: float 4.2s ease-in-out infinite, rattle 5.6s ease-in-out 1.4s infinite; transform-origin: 50% 56%; }
+  @keyframes rattle { 0%, 80%, 100% { rotate: 0deg } 83% { rotate: -1.8deg } 86% { rotate: 1.6deg } 89% { rotate: -1.1deg } 92% { rotate: .6deg } 95% { rotate: 0deg } }
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+  .card-wrap.pop > #card, .card-wrap.pop > #fx { animation: pop .7s cubic-bezier(.34,1.56,.64,1); transform-origin: 50% 56%; }
+  @keyframes pop { 0% { transform: scale(.97) } 45% { transform: scale(1.045) } 100% { transform: scale(1) } }
+  .glow {
+    position: absolute; left: 50%; top: 224px; width: 360px; height: 260px; transform: translate(-50%,-50%) scale(.7);
+    background: radial-gradient(closest-side, rgba(170,236,140,.55), rgba(200,240,190,.25) 55%, transparent);
+    opacity: 0; transition: opacity .9s ease, transform 1.1s cubic-bezier(.2,.8,.2,1); pointer-events: none;
+  }
+  /* no coloured glow on the revealed card: the finish is the metal's own shine */
+  @keyframes breathe { 0%,100% { opacity: .75; transform: translate(-50%,-50%) scale(.96) } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.06) } }
+  #card {
+    position: absolute; inset: 0; width: 375px; height: 400px;
+    /* card art has a transparent background, so no blend mode is needed (blend modes fail in some embeds) */
+    touch-action: none; cursor: grab;
+  }
+  #card.dragging { cursor: grabbing; }
+  #card.done { cursor: pointer; }
+  /* tap the revealed card: it presses down into the sheet, then springs back (individual transform properties, so
+     this composes with the float animation) */
+  #card, #fx { transition: scale .55s cubic-bezier(.34,1.7,.5,1), translate .55s cubic-bezier(.34,1.7,.5,1), filter .3s ease; }
+  .card-wrap.press > #card, .card-wrap.press > #fx { scale: .93; translate: 0 6px; filter: brightness(.96);
+    transition: scale .09s cubic-bezier(.3,0,.6,1), translate .09s cubic-bezier(.3,0,.6,1), filter .09s ease; }
+  #fx { position: absolute; inset: 0; width: 375px; height: 400px; pointer-events: none; }
+
+  /* swipe hint near the peelable corner */
+  .hint {
+    position: absolute; left: 74px; top: 266px; pointer-events: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: opacity .25s ease;
+  }
+  .hint .dot { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.9);
+    box-shadow: 0 2px 10px rgba(16,18,35,.25), inset 0 0 0 1.5px rgba(16,18,35,.08);
+    animation: trace 2.8s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes trace {
+    0%, 18% { transform: translate(0,0) scale(.85); opacity: 0 }
+    26% { transform: translate(0,0) scale(1); opacity: 1 }
+    62% { transform: translate(54px,-34px) scale(1); opacity: 1 }
+    75%, 100% { transform: translate(64px,-40px) scale(.85); opacity: 0 }
+  }
+  .hidden-hint { opacity: 0 !important; }
+
+  /* ---------- bottom content ---------- */
+  .stack {
+    position: absolute; left: 20px; right: 20px; bottom: calc(12px + max(17px, env(safe-area-inset-bottom) / var(--k))); /* content pb + safe area */
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .copy { text-align: center; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .eyebrow { margin: 0; font: 500 12px/1.4 Inter, sans-serif; color: var(--text-tertiary); text-transform: uppercase; }
+  .headline { margin: 0; font: 600 24px/1.4 "Plus Jakarta Sans", sans-serif; color: var(--text-primary); }
+  .headline em { font-style: normal; color: var(--text-green); }
+  .support { margin: 0; font: 400 14px/1.4 Inter, sans-serif; color: var(--text-tertiary); }
+  .copy-unrevealed { height: 207px; justify-content: center; }
+  .copy-revealed { gap: 6px; }
+
+  .stack-a, .stack-b { transition: opacity .28s ease, transform .28s ease; }
+  .stack-b { pointer-events: none; }
+  .stack-b > * { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .revealed .stack-a { opacity: 0; transform: translateY(8px); pointer-events: none; }
+  .revealed .stack-b { pointer-events: auto; }
+  .revealed .stack-b > * { opacity: 1; transform: none; }
+  .revealed .stack-b > *:nth-child(1) { transition-delay: .18s; }
+  .revealed .stack-b > *:nth-child(2) { transition-delay: .26s; }
+  .revealed .stack-b > *:nth-child(3) { transition-delay: .34s; }
+  .revealed .stack-b > *:nth-child(4) { transition-delay: .42s; }
+
+  /* Swipe to reveal (component 1:1842) */
+  .swipe {
+    position: relative; width: 100%; height: 58px; border-radius: 8px; background: var(--brand-primary);
+    border: .587px solid rgba(0,0,0,.1); box-shadow: inset 0 2.349px 4.697px rgba(0,0,0,.15);
+    overflow: hidden; touch-action: none; user-select: none;
+  }
+  .swipe .fill { position: absolute; inset: 0; width: 0; background: linear-gradient(90deg, rgba(5,97,76,.0), rgba(5,97,76,.55)); pointer-events: none; }
+  .swipe .label {
+    position: absolute; inset: 0; display: grid; place-items: center; padding-left: 0;
+    font: 700 15px/1 "Plus Jakarta Sans", sans-serif; color: #fff; pointer-events: none;
+    background: linear-gradient(100deg, #fff 0%, #fff 40%, #a9f07c 50%, #fff 60%, #fff 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 2.8s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 100% 0 } to { background-position: -150% 0 } }
+  .thumb {
+    position: absolute; left: 5.41px; top: 50%; width: 65.935px; height: 46px; margin-top: -23px; border-radius: 6px;
+    background: #f4f4f4; display: grid; place-items: center; cursor: grab; border: 0; padding: 0;
+    box-shadow: inset 1px 1px 1px #fff, inset -1px -1px 1px rgba(0,0,0,.15);
+    filter: drop-shadow(.445px .445px .314px rgba(0,0,0,.26)) drop-shadow(1.211px 1.211px .856px rgba(0,0,0,.25))
+            drop-shadow(2.658px 2.658px 1.88px rgba(0,0,0,.23)) drop-shadow(5.901px 5.901px 4.173px rgba(0,0,0,.19));
+    touch-action: none;
+  }
+  .thumb img { width: 20px; height: 20px; pointer-events: none; }
+  .thumb.nudge { animation: nudge 2.8s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes nudge { 0%, 55%, 100% { translate: 0 } 68% { translate: 12px } 80% { translate: 0 } 88% { translate: 5px } }
+  .thumb:focus-visible { outline: 2px solid #a9f07c; outline-offset: 2px; }
+
+  /* Revealed: code field + CTA */
+  .code-field {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 14px;
+    background: var(--surface-base); border: 1px solid var(--stroke-base-2); border-radius: 8px;
+  }
+  .code-field .code-meta { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .code-field .k { font: 400 12px/1.4 Inter, sans-serif; color: var(--text-secondary); }
+  .code-field .v { font: 700 16px/1.4 Inter, sans-serif; color: var(--text-primary); letter-spacing: 1.28px; }
+  .btn-copy {
+    height: 34px; padding: 12px; border-radius: 6px; border: 0; background: var(--button-secondary); cursor: pointer;
+    display: flex; align-items: center; gap: 8px; font: 700 14px/1 "Plus Jakarta Sans", sans-serif; color: var(--text-primary);
+  }
+  .btn-copy .ico { width: 20px; height: 20px; display: grid; place-items: center; }
+  .btn-primary {
+    width: 100%; height: 52px; border-radius: 6px; border: 0; background: var(--brand-primary); color: #fff; cursor: pointer;
+    font: 700 15px/1 "Plus Jakarta Sans", sans-serif;
+  }
+  .footnote { margin: 0; text-align: center; font: 400 12px/1.4 Inter, sans-serif; color: var(--text-tertiary); }
+
+  .replay {
+    position: absolute; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10;
+    border: 0; border-radius: 999px; padding: 12px 20px; background: #fff; color: var(--text-primary);
+    font: 700 14px/1 "Plus Jakarta Sans", sans-serif; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .replay.show { opacity: 1; pointer-events: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .haptic-shim { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; left: -10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-wrap.float > *, .card-wrap.pop > *, .hint .dot, .thumb.nudge, .swipe .label, .rays, .revealed .glow { animation: none !important; }
+    .stack-b > * { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="device" id="device">
+    <main class="page" id="page">
+      <header class="topnav">
+        <div class="statusbar" aria-hidden="true">
+          <span class="time">9:41</span>
+          <span class="icons"><img src="assets/order/sb-signal.svg" width="17" height="10.6667" alt="" style="margin-top:1px" /><img src="assets/order/sb-wifi.svg" width="15.2724" height="10.9656" alt="" /><img src="assets/order/sb-battery.svg" width="24.328" height="11.3333" alt="" /></span>
+        </div>
+        <div class="bar">Order Completed<button class="x" aria-label="Close"><img src="assets/order/icon-cross.svg" alt="" /></button></div>
+      </header>
+      <div class="oc">
+        <h1 class="oc-title">Thanks!<span>Parking confirmed</span></h1>
+        <div class="oc-body">
+          <section class="summary">
+            <div class="what">
+              <h3>Hourly Parking</h3>
+              <p class="when">29 Apr 07:45 AM - 30 Apr 10:45 AM</p>
+            </div>
+            <div class="stack12">
+              <div class="orderno">Order No:<b>OGI 5767676</b></div>
+              <div class="lot">
+                <div class="img"><img src="assets/order/lot.jpg" alt="" /></div>
+                <div class="content">
+                  <h4>5985 W Century Blvd Parking</h4>
+                  <div class="meta">
+                    <span class="dist"><i class="ico14 ico-locf"><i><i><img src="assets/order/icon-location-filled.svg" alt="" /></i></i></i>1.9 mi away</span>
+                    <span class="rate"><i class="ico14"><img src="assets/order/icon-star-filled.svg" alt="" /></i>4.5(34)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="wayplus" aria-label="Way+ Sapphire">
+            <img class="blob a" src="assets/order/wayplus-blob.svg" alt="" />
+            <img class="blob b" src="assets/order/wayplus-blob.svg" alt="" />
+            <div class="wp-head"><img src="assets/order/wayplus.svg" alt="" /><div><b>Way+ Sapphire</b><small>8 benefits included</small></div></div>
+            <div class="wp-body">
+              <ul class="benefits">
+                <li><img src="assets/order/icon-checked.svg" alt="" />10% off parking</li>
+                <li><img src="assets/order/icon-checked.svg" alt="" />10% off car wash</li>
+                <li><img src="assets/order/icon-checked.svg" alt="" />$100 auto glass coverage</li>
+              </ul>
+              <button class="linkbtn">View all benefits</button>
+              <div class="savings">
+                <div class="cost">Current Booking Cost <b>$16.16</b></div>
+                <div class="pot">Potential Savings<p><strong>$2.10</strong> Cashback in your Way Wallet</p></div>
+              </div>
+            </div>
+            <div class="wp-foot">
+              <div class="price"><div><s>$2.95</s><b>$1.95</b>/month</div>Cancel anytime</div>
+              <button class="btn-wayplus">Get Way+</button>
+            </div>
+          </section>
+
+          <section class="gas-sec">
+            <h3>Gas Stations</h3>
+            <div class="gas-row">
+              <article class="gas">
+                <div class="main">
+                  <div class="img"><img src="assets/order/shell.jpg" alt="" /><button class="fav" aria-label="Save Shell"><img src="assets/order/icon-fav.svg" alt="" /></button></div>
+                  <div class="content">
+                    <div class="titles"><h4>Shell</h4>
+                      <div class="meta"><span class="dist"><i class="ico14"><img src="assets/order/icon-location.svg" alt="" /></i>2.1 mi away</span>
+                        <span class="rate"><i class="ico14 rot"><img src="assets/order/icon-star.svg" alt="" /></i>5.0(1234)</span></div>
+                    </div>
+                    <div class="priceRow"><div class="from">Starts at<s>$60.00</s><b>$40.00</b></div><button class="btn-outline">Claim Now</button></div>
+                  </div>
+                </div>
+                <div class="cash"><img src="assets/order/cashback.svg" alt="" />10¢/gal cashback</div>
+              </article>
+              <article class="gas">
+                <div class="main">
+                  <div class="img"><img src="assets/order/shell.jpg" alt="" /><button class="fav" aria-label="Save Shell"><img src="assets/order/icon-fav.svg" alt="" /></button></div>
+                  <div class="content">
+                    <div class="titles"><h4>Shell</h4>
+                      <div class="meta"><span class="dist"><i class="ico14"><img src="assets/order/icon-location.svg" alt="" /></i>2.1 mi away</span>
+                        <span class="rate"><i class="ico14 rot"><img src="assets/order/icon-star.svg" alt="" /></i>5.0(1234)</span></div>
+                    </div>
+                    <div class="priceRow"><div class="from">Starts at<s>$60.00</s><b>$40.00</b></div><button class="btn-outline">Claim Now</button></div>
+                  </div>
+                </div>
+                <div class="cash"><img src="assets/order/cashback.svg" alt="" />10¢/gal cashback</div>
+              </article>
+            </div>
+          </section>
+
+          <div class="oc-cta">
+            <button class="btn-mail" aria-label="Email receipt"><i><img src="assets/order/icon-mail.svg" alt="" /></i></button>
+            <button class="btn-primary">See order details</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div class="scrim hidden" id="scrim"></div>
+
+    <section class="sheet dismissed" id="sheet" role="dialog" aria-modal="true" aria-labelledby="hl-a" aria-hidden="true">
+      <div class="sheet-inner">
+      <div class="bg" aria-hidden="true"><img class="rays" src="assets/bg-rays.png" alt="" /></div>
+      <div class="grabber"></div>
+      <button class="close" id="close" aria-label="Close"><img src="assets/icon-cross.svg" alt="" /></button>
+
+      <div class="stage">
+        <div class="card-wrap float tease" id="cardWrap">
+          <div class="glow"></div>
+          <canvas id="card" role="img" aria-label="Wrapped gift card. Swipe the card or the slider to peel it open."></canvas>
+          <canvas id="fx" aria-hidden="true"></canvas>
+          <div class="hint" id="hint" aria-hidden="true"><div class="dot"></div></div>
+        </div>
+      </div>
+
+      <!-- Unrevealed -->
+      <div class="stack stack-a">
+        <div class="copy copy-unrevealed">
+          <p class="eyebrow">A little surprise for parking with us</p>
+          <h2 class="headline" id="hl-a">More <em>savings</em> are on the Way!</h2>
+          <p class="support">We've got something extra for your next car wash.</p>
+        </div>
+        <div class="swipe" id="swipe">
+          <div class="fill" id="fill"></div>
+          <div class="label" id="label">Swipe to Reveal</div>
+          <button class="thumb nudge" id="thumb" role="slider" aria-label="Swipe to reveal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <img src="assets/icon-arrow-right.svg" alt="" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Revealed -->
+      <div class="stack stack-b" aria-hidden="true" id="stackB">
+        <div class="copy copy-revealed">
+          <p class="eyebrow">Something extra for your next wash</p>
+          <h2 class="headline">Big shine.Smaller bill.</h2>
+        </div>
+        <div class="code-field">
+          <div class="code-meta"><span class="k">Promo code</span><span class="v" id="code">WASH30</span></div>
+          <button class="btn-copy" id="copy"><span class="ico"><img src="assets/icon-copy.svg" alt="" /></span><span id="copyLabel">Copy</span></button>
+        </div>
+        <button class="btn-primary">Book a Car Wash</button>
+        <p class="footnote">Limited-time offer · Saved in your booking details</p>
+      </div>
+      </div>
+    </section>
+
+    <button class="replay" id="replay">Replay reveal</button>
+    <div class="sr-only" aria-live="polite" id="live"></div>
+    <!-- iOS 18+ Safari haptic shim: toggling a native switch fires the system haptic -->
+    <label class="haptic-shim" id="hapticLabel"><input type="checkbox" switch id="hapticInput" tabindex="-1" /></label>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- geometry (canvas CSS px, inside 375 x 400 card stage) ----------
+  // Card art sits at Figma "image 3508" (34.5, 46.61 + 76 content offset), 306 x 204.
+  const W = 375, H = 400;
+  const ART = { x: 34.5, y: 122.61, w: 306, h: 204.13 };
+  const ART_REV = { x: 35.61, y: 122.61, w: 306, h: 204 };     // image 3511
+  const S = ART.w / 918;                                         // asset px -> css px
+  // Wrap-layer corners (asset px, 918 x 612) measured from the artwork.
+  const BL = { x: 182.4, y: 487.4 };                             // peel starts here (as in "ready to reveal" frame)
+  const CORNERS = [{ x: 125.6, y: 156.7 }, { x: 810.3, y: 94.5 }, { x: 813.3, y: 418.6 }, BL];
+  const TR = CORNERS[1];
+  const D = norm({ x: TR.x - BL.x, y: TR.y - BL.y });           // main peel direction
+  const REACH = Math.max(...CORNERS.map(c => (c.x - BL.x) * D.x + (c.y - BL.y) * D.y)) * 1.06;
+  const FULL = 2 * REACH;                                         // corner travel for a full peel
+  const LIFT = 0.8;                                               // flap foreshortening -> looks lifted off the card
+
+  function norm(v) { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; }
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // ---------- canvas setup ----------
+  const card = document.getElementById('card');
+  const fx = document.getElementById('fx');
+  const ctx = card.getContext('2d');
+  const fctx = fx.getContext('2d');
+  const flap = document.createElement('canvas');
+  const flx = flap.getContext('2d');
+  const etch = document.createElement('canvas');                  // gold glint that "etches" the engraving as the wrap lifts
+  const etx = etch.getContext('2d');
+  let dpr = 1, K = 1;
+  const deviceEl = document.getElementById('device');
+  function fit() {
+    const w = deviceEl.clientWidth, h = deviceEl.clientHeight;
+    // fill the width; on short screens shrink so the whole sheet (plus a 24px peek of the page) still fits
+    K = Math.max(0.72, Math.min(w / 375, (h - 24) / 662, 1.35));
+    deviceEl.style.setProperty('--k', K.toFixed(4));
+  }
+  function size() {
+    fit();
+    dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, K));
+    for (const c of [card, fx, flap, etch]) { c.width = W * dpr; c.height = H * dpr; }
+    halo = null;
+    needsDraw = true;
+  }
+
+  const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+  // ---------- state ----------
+  const st = {
+    v: { x: 0, y: 0 },       // dragged-corner offset from BL (asset px)
+    flapAlpha: 1,
+    revealed: false,
+    committing: false,
+    dragging: false,
+    gold: 0,
+  };
+  let needsDraw = true;
+  let imgs;
+
+  const progress = () => clamp((st.v.x * D.x + st.v.y * D.y) / FULL, 0, 1.2);
+
+  // ---------- drawing ----------
+  function base(c) { c.setTransform(dpr * S, 0, 0, dpr * S, dpr * ART.x, dpr * ART.y); }
+
+  function halfPlane(c, n, k, sign) {
+    // region where sign * (x·n - k) >= 0
+    const B = 6000, p0 = { x: n.x * k, y: n.y * k }, t = { x: -n.y, y: n.x };
+    c.beginPath();
+    c.moveTo(p0.x + t.x * B, p0.y + t.y * B);
+    c.lineTo(p0.x - t.x * B, p0.y - t.y * B);
+    c.lineTo(p0.x - t.x * B + sign * n.x * B, p0.y - t.y * B + sign * n.y * B);
+    c.lineTo(p0.x + t.x * B + sign * n.x * B, p0.y + t.y * B + sign * n.y * B);
+    c.closePath();
+  }
+
+  function draw() {
+    needsDraw = false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, card.width, card.height);
+    if (!imgs) return;
+
+    // 1. the reward underneath
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(imgs.rev, ART_REV.x, ART_REV.y, ART_REV.w, ART_REV.h);
+    const p = clamp(progress(), 0, 1);
+    // the engraving turns champagne gold as it's uncovered, then finishes on reveal
+    const gold = Math.max(st.gold, st.revealed ? 0 : 0.85 * smooth(0.04, 0.6, p));
+    if (gold > 0) {
+      ctx.globalAlpha = gold; ctx.drawImage(imgs.gold, ART_REV.x, ART_REV.y, ART_REV.w, ART_REV.h); ctx.globalAlpha = 1;
+    }
+    if (!st.revealed && p > 0.01) drawEtch(p);
+
+    if (st.revealed) return;
+
+    const len = Math.hypot(st.v.x, st.v.y);
+    if (len < 0.5) { base(ctx); ctx.drawImage(imgs.wrap, 0, 0); return; }
+
+    // Fold line = perpendicular bisector between the original corner (BL) and where it's been dragged.
+    const n = { x: st.v.x / len, y: st.v.y / len };
+    const M = { x: BL.x + st.v.x / 2, y: BL.y + st.v.y / 2 };
+    const k = M.x * n.x + M.y * n.y;
+
+    // 2. wrap still stuck to the card
+    ctx.save(); base(ctx); halfPlane(ctx, n, k, 1); ctx.clip(); ctx.drawImage(imgs.wrap, 0, 0); ctx.restore();
+
+    // 3. peeled flap: reflect across the fold, foreshortened, shaded like the paper's back side
+    flx.setTransform(1, 0, 0, 1, 0, 0); flx.clearRect(0, 0, flap.width, flap.height);
+    flx.save();
+    base(flx);
+    // the further you pull, the more the wrap lifts off toward you, so the engraved 30% shows on the silver mid-peel
+    const lift = LIFT - 0.4 * smooth(0.04, 0.38, p);
+    const f = 1 + lift;
+    flx.transform(1 - f * n.x * n.x, -f * n.x * n.y, -f * n.x * n.y, 1 - f * n.y * n.y, f * k * n.x, f * k * n.y);
+    halfPlane(flx, n, k, -1); flx.clip();
+    flx.drawImage(imgs.wrap, 0, 0);
+    flx.restore();
+
+    flx.save(); base(flx);
+    flx.globalCompositeOperation = 'source-atop';
+    const depth = Math.max(8, lift * len / 2);
+    const g = flx.createLinearGradient(M.x, M.y, M.x + n.x * depth, M.y + n.y * depth);
+    g.addColorStop(0, 'rgba(58,120,50,0.95)');     // crease
+    g.addColorStop(0.12, 'rgba(206,244,170,0.92)'); // curl highlight
+    g.addColorStop(0.45, 'rgba(178,228,140,0.9)');
+    g.addColorStop(1, 'rgba(140,206,112,0.9)');
+    flx.fillStyle = g;
+    flx.fillRect(-2000, -2000, 5000, 5000);
+    flx.restore();
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = st.flapAlpha;
+    ctx.shadowColor = 'rgba(8,40,20,0.32)';
+    ctx.shadowBlur = 12 * dpr;
+    ctx.shadowOffsetX = n.x * 3 * dpr;
+    ctx.shadowOffsetY = (n.y * 3 + 3) * dpr;
+    ctx.drawImage(flap, 0, 0);
+    ctx.restore();
+  }
+
+  function smooth(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  // A warm light band sweeps across the engraved letters in step with the peel, like they're being cut in gold.
+  const TEXT_BOX = [[302, 197], [653, 197], [302, 359], [653, 359]];    // "30% OFF" bounds in art space
+  const projs = TEXT_BOX.map(([x, y]) => x * D.x + y * D.y);
+  const PMIN = Math.min(...projs) - 60, PMAX = Math.max(...projs) + 60;
+  function drawEtch(p) {
+    etx.setTransform(1, 0, 0, 1, 0, 0); etx.globalCompositeOperation = 'source-over';
+    etx.clearRect(0, 0, etch.width, etch.height);
+    etx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    etx.drawImage(imgs.mask, ART_REV.x, ART_REV.y, ART_REV.w, ART_REV.h);
+    etx.globalCompositeOperation = 'source-in';
+    base(etx);
+    const c = PMIN + (PMAX - PMIN) * clamp(p / 0.85, 0, 1), w = 70;
+    const g = etx.createLinearGradient(D.x * (c - w), D.y * (c - w), D.x * (c + w), D.y * (c + w));
+    g.addColorStop(0, 'rgba(255,236,190,0)');
+    g.addColorStop(0.5, 'rgba(255,248,226,0.95)');
+    g.addColorStop(1, 'rgba(255,236,190,0)');
+    etx.fillStyle = g; etx.fillRect(-2000, -2000, 5000, 5000);
+    etx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.9 * (1 - smooth(0.85, 1.05, p) * 0.6);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(etch, 0, 0); ctx.restore();
+  }
+
+  // ---------- premium finish after the reveal (drawn on the fx layer, normal blend) ----------
+  let halo = null, revealAt = 0;
+  function buildHalo() {
+    // soft light around the card's edge: blurred silhouette minus the silhouette itself
+    halo = document.createElement('canvas'); halo.width = W * dpr; halo.height = H * dpr;
+    const h = halo.getContext('2d');
+    h.save(); base(h);
+    h.shadowColor = 'rgba(150,235,185,1)'; h.shadowBlur = 22 * dpr;
+    for (let i = 0; i < 2; i++) h.drawImage(imgs.wrap, 0, 0);
+    h.restore();
+    h.globalCompositeOperation = 'destination-out'; base(h); h.drawImage(imgs.wrap, 0, 0);
+  }
+  const CORNER_PTS = CORNERS.map(c => ({ x: ART.x + c.x * S, y: ART.y + c.y * S }));
+  function star(c, x, y, r) {
+    c.beginPath();
+    for (let j = 0; j < 8; j++) { const rr = j % 2 ? r * 0.22 : r; const a = j * Math.PI / 4; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    c.closePath(); c.fill();
+  }
+  function drawPremium(now) {
+    const t = (now - revealAt) / 1000;
+    const yOff = parseFloat(getComputedStyle(fx).transform.split(',')[5]) || 0; // follow the float
+    fctx.save(); fctx.setTransform(1, 0, 0, 1, 0, yOff * dpr);
+    fctx.restore();
+    // 2. specular sweep across the metal: first right away, then every 3.6s
+    const cyc = 3.6, st0 = 0.15, ph = t < st0 ? -1 : ((t - st0) % cyc) / 1.1;
+    if (ph >= 0 && ph <= 1) {
+      flx.setTransform(1, 0, 0, 1, 0, 0); flx.clearRect(0, 0, flap.width, flap.height);
+      base(flx); flx.globalCompositeOperation = 'source-over'; flx.drawImage(imgs.wrap, 0, 0);
+      flx.globalCompositeOperation = 'source-in';
+      const x = -350 + ph * 1600;
+      const g = flx.createLinearGradient(x, 0, x + 300, -140);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.42, 'rgba(255,255,255,.35)');
+      g.addColorStop(.5, 'rgba(255,255,255,.7)'); g.addColorStop(.58, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      flx.fillStyle = g; flx.fillRect(-600, -600, 2400, 2400);
+      flx.globalCompositeOperation = 'source-over';
+      fctx.save(); fctx.setTransform(1, 0, 0, 1, 0, yOff * dpr); fctx.globalAlpha = 0.95; fctx.drawImage(flap, 0, 0); fctx.restore();
+    }
+    // 3. twinkles on the corners, staggered
+    fctx.save(); fctx.setTransform(dpr, 0, 0, dpr, 0, yOff * dpr);
+    fctx.fillStyle = '#fff'; fctx.shadowColor = 'rgba(255,255,255,.95)'; fctx.shadowBlur = 6;
+    CORNER_PTS.forEach((c, i) => {
+      const k = Math.sin(((t * 0.55 + i * 0.27) % 1) * Math.PI);
+      const a = Math.pow(Math.max(0, k), 6);
+      if (a < 0.02) return;
+      fctx.globalAlpha = a * clamp(t - 0.6, 0, 1);
+      star(fctx, c.x, c.y, 4 + 5 * a);
+    });
+    fctx.restore();
+  }
+
+  // ---------- haptics ----------
+  const hapticInput = document.getElementById('hapticLabel');
+  const canVibrate = 'vibrate' in navigator;
+  let lastBuzz = 0;
+  // kinds: tick (scaled by peel speed), grab, release, commit, success, tap
+  function haptic(kind, strength = 1) {
+    const now = performance.now();
+    if ((kind === 'tick') && now - lastBuzz < 28) return; // don't smear ticks into one long buzz
+    lastBuzz = now;
+    try {
+      if (canVibrate) {
+        const pat = {
+          tick: Math.round(3 + 9 * strength),
+          grab: 8, release: [6, 30, 6], tap: 10,
+          commit: 18,
+          success: [16, 40, 28, 60, 52],
+        }[kind];
+        navigator.vibrate(pat);
+      } else {
+        // iOS Safari: each native switch toggle fires one light system haptic
+        const n = kind === 'success' ? 3 : kind === 'commit' || kind === 'release' ? 2 : 1;
+        if (kind === 'tick' && Math.random() > 0.35 + 0.55 * strength) return;
+        for (let i = 0; i < n; i++) setTimeout(() => hapticInput.click(), i * (kind === 'success' ? 110 : 55));
+      }
+    } catch (e) { /* haptics are best-effort */ }
+  }
+  let lastTick = 0, lastTickT = 0;
+  function tickHaptics() {
+    const p = progress(), now = performance.now();
+    const step = Math.floor(p / 0.055);
+    if (step !== lastTick) {
+      if (step > lastTick && step > 0) {
+        // faster pull = crisper, stronger ticks (feels like adhesive letting go)
+        const speed = clamp(0.055 / Math.max(8, now - lastTickT) * 1000 / 1.6, 0, 1);
+        haptic('tick', 0.25 + 0.75 * speed);
+      }
+      lastTick = step; lastTickT = now;
+    }
+  }
+
+  // ---------- sound (Web Audio, synthesised — no audio files) ----------
+  ['touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, () => sfx.unlock(), { passive: true }));
+  const sfx = (() => {
+    let ac = null, master, noise, bed, bedBand, bedGain, lastP = 0, lastT = 0, speed = 0;
+    // Older iOS without navigator.audioSession: playing a (silent) media element during the first touch switches
+    // the page into media playback, which is not silenced by the ring switch.
+    let mediaUnlocked = false;
+    function unlockMediaSession() {
+      if (mediaUnlocked || navigator.audioSession) return;
+      mediaUnlocked = true;
+      try {
+        const sr = 8000, n = 800, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+        const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+        const a = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+        a.setAttribute('playsinline', ''); a.loop = true; a.volume = 0.01;
+        const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+      } catch (e) {}
+    }
+    function init() {
+      if (ac) { if (ac.state !== 'running') ac.resume(); return true; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      // iPhone: Web Audio is muted on the speaker when the ring/silent switch is on (headphones still play).
+      // Declaring a "playback" session (Safari 16.4+) routes it like media audio so it plays through the speaker.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      try { ac = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ac = new AC(); } catch (e2) { return false; } }
+      unlockMediaSession();
+      // glue compressor -> make-up gain -> brick-wall limiter: loud enough for a phone speaker without clipping
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.12;
+      const makeup = ac.createGain(); makeup.gain.value = 2.2;
+      const limit = ac.createDynamicsCompressor();
+      limit.threshold.value = -2; limit.knee.value = 0; limit.ratio.value = 20; limit.attack.value = 0.001; limit.release.value = 0.06;
+      master = ac.createGain(); master.gain.value = 1;
+      master.connect(comp); comp.connect(makeup); makeup.connect(limit); limit.connect(ac.destination);
+      // pink-ish noise: smoother than white, reads as foil/film rather than hiss
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = noise.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < d.length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048;
+        d[i] = (b0 + b1 + b2 + w * 0.18) * 0.9;
+      }
+      // continuous peel bed: noise → bandpass (pitch follows speed) → highpass → gain
+      bed = ac.createBufferSource(); bed.buffer = noise; bed.loop = true;
+      bedBand = ac.createBiquadFilter(); bedBand.type = 'bandpass'; bedBand.frequency.value = 1800; bedBand.Q.value = 0.9;
+      const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+      bedGain = ac.createGain(); bedGain.gain.value = 0;
+      bed.connect(bedBand); bedBand.connect(hp); hp.connect(bedGain); bedGain.connect(master);
+      bed.start();
+      return true;
+    }
+    // one crackle grain: a tiny burst of filtered noise — the "tack" of adhesive releasing
+    function grain(amp) {
+      const t = ac.currentTime, len = 0.004 + Math.random() * 0.012;
+      const src = ac.createBufferSource(); src.buffer = noise;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200 + Math.random() * 3800; bp.Q.value = 2.5;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.0012); g.gain.exponentialRampToValueAtTime(0.0008, t + len);
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t, Math.random() * 1.8, len + 0.02);
+    }
+    function tone(freq, t, dur, amp, type = 'sine', dest = master) {
+      const o = ac.createOscillator(); o.type = type; o.frequency.value = freq;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    }
+    return {
+      unlock: init,
+      grab() {
+        if (!init()) return;
+        lastP = progress(); lastT = performance.now(); speed = 0;   // silent until the finger actually moves
+      },
+      // called every pointer move / commit frame with the current progress
+      peel(p) {
+        if (!ac) return;
+        const now = performance.now(), dt = Math.max(1, now - lastT);
+        const v = (p - lastP) / dt * 1000;                    // progress per second; only peeling forward makes sound
+        speed += (Math.max(0, v) - speed) * 0.35; lastP = p; lastT = now;
+        const s = clamp(speed / 2.2, 0, 1);
+        const t = ac.currentTime;
+        if (s < 0.03) { bedGain.gain.setTargetAtTime(0, t, 0.025); return; }
+        bedGain.gain.setTargetAtTime(0.05 + 0.16 * s, t, 0.03);   // loudness follows pull speed, nothing when still
+        bedBand.frequency.setTargetAtTime(1100 + 2300 * s + 400 * p, t, 0.05);
+        // crackle density rises with speed
+        const n = Math.random() < 0.15 + s ? 1 + Math.floor(s * 3 * Math.random()) : 0;
+        for (let i = 0; i < n; i++) grain(0.055 + 0.14 * s * Math.random());
+      },
+      // called every frame: a finger holding still sends no move events, so fade the rustle out ourselves
+      hold() {
+        if (!ac || !st.dragging) return;
+        if (performance.now() - lastT > 45) { speed *= 0.5; bedGain.gain.setTargetAtTime(0, ac.currentTime, 0.025); }
+      },
+      settle() {                     // finger lifted without committing: wrap snaps back
+        if (!ac) return;
+        const t = ac.currentTime;
+        bedGain.gain.setTargetAtTime(0, t, 0.04);
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.12);
+        g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+      },
+      rip() {                        // commit: a fast tearing sweep as the wrap flies off
+        if (!init()) return;
+        const t = ac.currentTime;
+        bedGain.gain.setTargetAtTime(0.2, t, 0.02);
+        bedBand.frequency.cancelScheduledValues(t);
+        bedBand.frequency.setValueAtTime(1600, t); bedBand.frequency.exponentialRampToValueAtTime(4300, t + 0.32);
+        bedGain.gain.setTargetAtTime(0, t + 0.3, 0.07);
+        for (let i = 0; i < 14; i++) setTimeout(() => grain(0.1 + Math.random() * 0.1), i * 22);
+      },
+      reveal() {                     // the "ta-da": soft whoosh + warm bloom + shimmering bell arpeggio
+        if (!init()) return;
+        const t = ac.currentTime + 0.02;
+        // airy whoosh rising into the reveal
+        const src = ac.createBufferSource(); src.buffer = noise;
+        const lp = ac.createBiquadFilter(); lp.type = 'bandpass'; lp.Q.value = 0.7;
+        lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(5000, t + 0.45);
+        const wg = ac.createGain();
+        wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(0.38, t + 0.18); wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+        src.connect(lp); lp.connect(wg); wg.connect(master); src.start(t, 0, 0.8);
+        // warm low bloom (felt more than heard)
+        const o = ac.createOscillator(), og = ac.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(392, t + 0.1); o.frequency.exponentialRampToValueAtTime(196, t + 0.5);
+        og.gain.setValueAtTime(0, t + 0.1); og.gain.linearRampToValueAtTime(0.35, t + 0.13); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        o.connect(og); og.connect(master); o.start(t + 0.1); o.stop(t + 0.7);
+        // shimmer bus with a short ping-pong-ish echo
+        const bus = ac.createGain(); bus.gain.value = 1;
+        const dl = ac.createDelay(); dl.delayTime.value = 0.13;
+        const fb = ac.createGain(); fb.gain.value = 0.32;
+        const wet = ac.createGain(); wet.gain.value = 0.35;
+        bus.connect(master); bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+        // E major add9 arpeggio, bell-like (fundamental + inharmonic partial)
+        const notes = [659.25, 830.61, 987.77, 1318.51, 1479.98];
+        notes.forEach((f, i) => {
+          const at = t + 0.12 + i * 0.075, amp = 0.3 - i * 0.03;
+          tone(f, at, 1.5, amp, 'sine', bus);
+          tone(f * 2.756, at, 0.45, amp * 0.28, 'sine', bus);
+          tone(f * 2, at, 0.9, amp * 0.18, 'triangle', bus);
+        });
+        // final sparkle: a high soft double ping
+        tone(2637, t + 0.62, 0.9, 0.12, 'sine', bus);
+        tone(3135.96, t + 0.7, 0.9, 0.1, 'sine', bus);
+      },
+      cheer() {                      // tapping the revealed card: soft press "tock", then a sparkle flourish
+        if (!init()) return;
+        const t = ac.currentTime + 0.01;
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
+        o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(330, t + 0.09);
+        g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
+        [1318.51, 1661.22, 1975.53, 2637.02].forEach((f, i) => {
+          const at = t + 0.08 + i * 0.05;
+          tone(f, at, 0.7, 0.2 - i * 0.03); tone(f * 2.756, at, 0.25, 0.05);
+        });
+        for (let i = 0; i < 6; i++) setTimeout(() => grain(0.12 + Math.random() * 0.12), 80 + i * 35); // paper confetti flutter
+      },
+      tap() {
+        if (!init()) return;
+        const t = ac.currentTime;
+        tone(1760, t, 0.08, 0.16); tone(2637, t + 0.04, 0.12, 0.12);
+      },
+    };
+  })();
+
+  // ---------- idle tease (the "ready to peel" cue) ----------
+  let idle = true, idleStart = performance.now();
+  // Curiosity cues while untouched: a glint escapes from under the lifted corner, and a sheen glides over the wrap.
+  const GLINT = { x: ART.x + BL.x * S + 9, y: ART.y + BL.y * S - 11 };
+  function drawTease(now) {
+    fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fx.width, fx.height);
+    const t = ((now - idleStart) / 2800) % 1;
+    const lift = t < 0.62 ? Math.sin(Math.min(1, t / 0.5) * Math.PI / 2) : 1 - (t - 0.62) / 0.38;
+    // sheen: once every other lift cycle, offset from the glint so the two never compete
+    const ph = (((now - idleStart) / 5600) % 1 - 0.55) / 0.22;
+    if (ph >= 0 && ph <= 1) {
+      flx.setTransform(1, 0, 0, 1, 0, 0); flx.clearRect(0, 0, flap.width, flap.height);
+      base(flx); flx.drawImage(imgs.wrap, 0, 0);
+      flx.globalCompositeOperation = 'source-in';
+      const x = -350 + ph * 1600, g = flx.createLinearGradient(x, 0, x + 300, -140);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      flx.fillStyle = g; flx.fillRect(-600, -600, 2400, 2400);
+      flx.globalCompositeOperation = 'source-over';
+      fctx.drawImage(flap, 0, 0);
+    }
+    // glint: peaks when the corner is highest, like light catching metal underneath
+    const a = Math.pow(Math.max(0, lift), 3);
+    if (a > 0.03) {
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = 10 + 6 * a, flare = fctx.createRadialGradient(GLINT.x, GLINT.y, 0, GLINT.x, GLINT.y, r);
+      flare.addColorStop(0, `rgba(255,255,255,${0.85 * a})`); flare.addColorStop(1, 'rgba(255,255,255,0)');
+      fctx.fillStyle = flare; fctx.beginPath(); fctx.arc(GLINT.x, GLINT.y, r, 0, Math.PI * 2); fctx.fill();
+      fctx.save(); fctx.translate(GLINT.x, GLINT.y); fctx.rotate(now / 900);
+      fctx.globalAlpha = a; fctx.fillStyle = '#fff'; fctx.shadowColor = 'rgba(255,255,255,1)'; fctx.shadowBlur = 6;
+      star(fctx, 0, 0, 3 + 5 * a);
+      fctx.restore();
+    }
+  }
+  function idleOffset(now) {
+    if (reduceMotion) return 0.05;
+    const t = ((now - idleStart) / 2800) % 1;             // matches the hint/thumb cadence
+    const lift = t < 0.62 ? Math.sin(Math.min(1, t / 0.5) * Math.PI / 2) : 1 - (t - 0.62) / 0.38;
+    return 0.035 + 0.035 * Math.max(0, lift);
+  }
+  function setCornerFromProgress(p, sideways = 0) {
+    st.v.x = D.x * p * FULL - D.y * sideways;
+    st.v.y = D.y * p * FULL + D.x * sideways;
+  }
+
+  // ---------- slider ----------
+  const swipe = document.getElementById('swipe');
+  const thumb = document.getElementById('thumb');
+  const label = document.getElementById('label');
+  const fill = document.getElementById('fill');
+  const hint = document.getElementById('hint');
+  const cardWrap = document.getElementById('cardWrap');
+  const sliderMax = () => swipe.clientWidth - 5.41 * 2 - thumb.offsetWidth;
+
+  function syncSlider() {
+    const p = clamp(progress(), 0, 1);
+    const x = p * sliderMax();
+    thumb.style.transform = `translateX(${x}px)`;
+    fill.style.width = p > 0 ? `${x + thumb.offsetWidth / 2 + 5}px` : '0';
+    label.style.opacity = String(clamp(1 - p * 2.2, 0, 1));
+    thumb.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+  }
+
+  function beginInteraction() {
+    idle = false;
+    thumb.classList.remove('nudge');
+    hint.classList.add('hidden-hint');
+    cardWrap.classList.remove('float', 'tease');
+  }
+
+  // Shared drag: track velocity along the peel direction for fling detection.
+  let drag = null;
+  function startDrag(e, mode) {
+    if (st.revealed || st.committing) return;
+    e.preventDefault();
+    beginInteraction();
+    cancelSpring();
+    drag = { mode, id: e.pointerId, x0: e.clientX, y0: e.clientY, v0: { ...st.v }, p0: progress(), samples: [{ t: performance.now(), p: progress() }] };
+    st.dragging = true;
+    card.classList.add('dragging');
+    e.currentTarget.setPointerCapture(e.pointerId);
+    haptic('grab'); sfx.grab();
+  }
+  function moveDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = (e.clientX - drag.x0) / K, dy = (e.clientY - drag.y0) / K;   // screen px -> design px
+    if (drag.mode === 'card') {
+      // corner follows the finger; sideways motion is damped so the fold stays pleasant
+      const gain = 1.7 / S;
+      const along = (dx * D.x + dy * D.y) * gain;
+      const side = (-dx * D.y + dy * D.x) * gain * 0.35;
+      const a0 = drag.v0.x * D.x + drag.v0.y * D.y;
+      const a = Math.max(0, a0 + along);
+      st.v.x = D.x * a - D.y * side;
+      st.v.y = D.y * a + D.x * side;
+    } else {
+      const p = clamp(drag.p0 + dx / sliderMax(), 0, 1);
+      setCornerFromProgress(p, -p * (1 - p) * 60); // slight arc so the fold rotates as it travels
+    }
+    const now = performance.now();
+    drag.samples.push({ t: now, p: progress() });
+    while (drag.samples.length > 2 && now - drag.samples[0].t > 90) drag.samples.shift();
+    tickHaptics(); sfx.peel(progress()); syncSlider(); needsDraw = true;
+  }
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const now = performance.now();
+    const s = drag.samples.filter(x => now - x.t < 100);    // a finger that paused before lifting has no fling
+    const vel = s.length > 1 ? (s[s.length - 1].p - s[0].p) / Math.max(1, s[s.length - 1].t - s[0].t) * 1000 : 0;
+    const p = progress();
+    drag = null; st.dragging = false; card.classList.remove('dragging');
+    // commit past the halfway point, or on a confident fling in the peel direction
+    if (e.type === 'pointerup' && (p > 0.5 || (vel > 1.4 && p > 0.2) || (vel > 0.6 && p > 0.35))) commit(vel);
+    else { if (p > 0.02) { sfx.settle(); haptic('release'); } springBack(); }
+  }
+  // After the reveal the card is a toy: press it down, let go, and it springs back with a confetti pop.
+  let pressId = null;
+  card.addEventListener('pointerdown', e => {
+    if (!st.revealed) return;
+    e.preventDefault(); pressId = e.pointerId; card.setPointerCapture(e.pointerId);
+    cardWrap.classList.add('press'); haptic('grab'); sfx.unlock();
+  });
+  const releasePress = e => {
+    if (pressId === null || e.pointerId !== pressId) return;
+    pressId = null; cardWrap.classList.remove('press');
+    if (e.type !== 'pointerup') return;
+    confetti(); haptic('commit'); sfx.cheer();
+  };
+  card.addEventListener('pointerup', releasePress);
+  card.addEventListener('pointercancel', releasePress);
+  card.addEventListener('keydown', e => {
+    if (st.revealed && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); confetti(); haptic('commit'); sfx.cheer(); }
+  });
+  for (const [el, mode] of [[card, 'card'], [thumb, 'slider']]) {
+    el.addEventListener('pointerdown', e => startDrag(e, mode));
+    el.addEventListener('pointermove', moveDrag);
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  }
+  thumb.addEventListener('keydown', e => {
+    if (st.revealed || st.committing) return;
+    if (['Enter', ' ', 'ArrowRight', 'End'].includes(e.key)) { e.preventDefault(); beginInteraction(); commit(0); }
+  });
+
+  // ---------- spring back ----------
+  let springRaf = 0;
+  function cancelSpring() { cancelAnimationFrame(springRaf); springRaf = 0; }
+  function springBack() {
+    cancelSpring();
+    const vel = { x: 0, y: 0 };
+    let last = performance.now();
+    const stiffness = 260, damping = 22;
+    const step = now => {
+      const dt = Math.min(0.032, (now - last) / 1000); last = now;
+      for (const ax of ['x', 'y']) {
+        const f = -stiffness * st.v[ax] - damping * vel[ax];
+        vel[ax] += f * dt; st.v[ax] += vel[ax] * dt;
+      }
+      // the wrap can't go "under" the card: keep it on the peel side
+      if (st.v.x * D.x + st.v.y * D.y < 0) { st.v.x = st.v.y = 0; vel.x = vel.y = 0; }
+      syncSlider(); needsDraw = true;
+      if (Math.hypot(st.v.x, st.v.y) < 0.4 && Math.hypot(vel.x, vel.y) < 2) {
+        st.v.x = st.v.y = 0; syncSlider(); needsDraw = true;
+        springRaf = 0; idle = true; idleStart = performance.now();
+        thumb.classList.add('nudge'); hint.classList.remove('hidden-hint'); if (!reduceMotion) cardWrap.classList.add('float', 'tease');
+        return;
+      }
+      springRaf = requestAnimationFrame(step);
+    };
+    springRaf = requestAnimationFrame(step);
+  }
+
+  // ---------- commit + celebrate ----------
+  function commit(vel) {
+    if (st.committing || st.revealed) return;
+    st.committing = true; cancelSpring();
+    haptic('commit'); sfx.rip();
+    const from = { ...st.v };
+    const endA = FULL * 1.25;
+    const to = { x: D.x * endA - D.y * 30, y: D.y * endA + D.x * 30 };
+    const p0 = progress();
+    const dur = reduceMotion ? 260 : clamp(1000 - vel * 90 - p0 * 300, 560, 1000);   // unhurried, so you watch the gold cut in
+    const t0 = performance.now();
+    const ease = t => 1 - (1 - t) * (1 - t);
+    const step = now => {
+      const t = clamp((now - t0) / dur, 0, 1), e = ease(t);
+      st.v.x = from.x + (to.x - from.x) * e;
+      st.v.y = from.y + (to.y - from.y) * e;
+      st.flapAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+      tickHaptics(); syncSlider(); needsDraw = true;
+      if (t < 1) requestAnimationFrame(step); else finishReveal();
+    };
+    requestAnimationFrame(step);
+  }
+
+  const sheet = document.getElementById('sheet');
+  const stackB = document.getElementById('stackB');
+  const live = document.getElementById('live');
+  function finishReveal() {
+    st.revealed = true; st.committing = false; st.flapAlpha = 1; revealAt = performance.now();
+    const g0 = performance.now(), gd = reduceMotion ? 1 : 700, gFrom = 0.85;
+    st.gold = gFrom;
+    const goldIn = now => {
+      const t = clamp((now - g0 - (reduceMotion ? 0 : 120)) / gd, 0, 1);
+      st.gold = gFrom + (1 - gFrom) * t * t * (3 - 2 * t); needsDraw = true;
+      if (t < 1 && st.revealed) requestAnimationFrame(goldIn);
+    };
+    requestAnimationFrame(goldIn);
+    card.classList.add('done');
+    hint.classList.add('hidden-hint'); thumb.classList.remove('nudge'); cardWrap.classList.remove('tease');
+    card.setAttribute('aria-label', '30% off car wash reward card');
+    haptic('success'); sfx.reveal();
+    sheet.classList.add('revealed');
+    stackB.removeAttribute('aria-hidden');
+    live.textContent = 'Revealed: 30% off your next car wash. Promo code WASH30.';
+    if (!reduceMotion) {
+      cardWrap.classList.remove('pop'); void cardWrap.offsetWidth; cardWrap.classList.add('pop');
+      burst();
+      setTimeout(() => { cardWrap.classList.remove('pop'); cardWrap.classList.add('float'); }, 720);
+    }
+    needsDraw = true;
+  }
+
+  // ---------- particles ----------
+  let particles = [];
+  const COLORS = ['#a9f07c', '#3fbf6f', '#05614c', '#d9dde3', '#ffffff', '#c8f59a'];
+  function burst() {
+    const cx = ART.x + ART.w / 2, cy = ART.y + ART.h / 2 - 6;
+    particles = Array.from({ length: 22 }, (_, i) => {
+      const a = (i / 22) * Math.PI * 2 + Math.random() * 0.4;
+      const sp = 70 + Math.random() * 120;
+      return {
+        x: cx + Math.cos(a) * 60, y: cy + Math.sin(a) * 34,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - 60,
+        r: 2 + Math.random() * 3, life: 0, ttl: 1.1 + Math.random() * 0.8,
+        c: COLORS[i % COLORS.length], star: i % 3 === 0, rot: Math.random() * Math.PI,
+      };
+    });
+  }
+  // Confetti: paper strips that shoot up from behind the card, flutter (3D flip) and fall with gravity.
+  const CONFETTI = ['#e9cf94', '#c9a35a', '#f4e6c2', '#d9dde3', '#ffffff', '#3fbf6f', '#a9f07c', '#05614c'];
+  function confetti() {
+    if (reduceMotion) return;
+    const cx = ART.x + ART.w / 2, cy = ART.y + ART.h / 2;
+    for (let i = 0; i < 46; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.3;          // mostly upward fan
+      const sp = 260 + Math.random() * 260;
+      particles.push({
+        x: cx + (Math.random() - 0.5) * ART.w * 0.6, y: cy + (Math.random() - 0.5) * 30,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, conf: true,
+        w: 5 + Math.random() * 4, h: 8 + Math.random() * 7,
+        r: 3, life: 0, ttl: 1.6 + Math.random() * 0.9,
+        c: CONFETTI[i % CONFETTI.length], rot: Math.random() * Math.PI, spin: (Math.random() - 0.5) * 14,
+        flip: Math.random() * Math.PI, flipV: 8 + Math.random() * 10,
+      });
+    }
+  }
+  function drawParticles(dt, clear = true) {
+    if (clear) { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fx.width, fx.height); }
+    if (!particles.length) return;
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    particles = particles.filter(p => (p.life += dt) < p.ttl);
+    for (const p of particles) {
+      if (p.conf) {                                       // confetti: air drag + gravity + flutter
+        p.vx *= 0.975; p.vy = p.vy * 0.975 + 520 * dt; p.flip += p.flipV * dt; p.rot += p.spin * dt;
+        p.x += p.vx * dt + Math.sin(p.flip * 0.5) * 18 * dt; p.y += p.vy * dt;
+      } else {
+        p.vx *= 0.985; p.vy = p.vy * 0.985 - 14 * dt;     // drift upward, like bubbles
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 2;
+      }
+      const t = p.life / p.ttl;
+      fctx.globalAlpha = (t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85) * 0.95;
+      fctx.fillStyle = p.c;
+      fctx.shadowColor = 'rgba(16,18,35,.18)'; fctx.shadowBlur = 4;
+      if (p.conf) {
+        fctx.shadowBlur = 0;
+        fctx.globalAlpha *= clamp((H - 4 - p.y) / 50, 0, 1);   // melt away before the canvas edge, never a hard cut
+        fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.scale(1, Math.cos(p.flip));
+        fctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        fctx.fillStyle = 'rgba(255,255,255,.35)'; fctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * 0.3);   // paper sheen
+        fctx.restore();
+      } else if (p.star) {
+        fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+        const r = p.r * 1.8; fctx.beginPath();
+        for (let j = 0; j < 8; j++) { const rr = j % 2 ? r * 0.32 : r; const aa = j * Math.PI / 4; fctx.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
+        fctx.closePath(); fctx.fill(); fctx.restore();
+      } else { fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fctx.fill(); }
+    }
+    fctx.globalAlpha = 1; fctx.shadowBlur = 0;
+  }
+
+  // ---------- loop ----------
+  let lastFrame = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+    if (idle && !st.revealed && !st.committing && imgs) { setCornerFromProgress(idleOffset(now), -8); needsDraw = true; }
+    sfx.hold();
+    if (needsDraw) draw();
+    if (st.revealed && !reduceMotion && imgs) {
+      fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fx.width, fx.height);
+      drawPremium(now); drawParticles(dt, false);
+    }
+    else if (idle && !st.revealed && !st.committing && imgs && !reduceMotion) { drawTease(now); fx._dirty = true; }
+    else if (particles.length || fx._dirty) { drawParticles(dt); fx._dirty = particles.length > 0; }
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- misc UI ----------
+  document.getElementById('copy').addEventListener('click', async () => {
+    const lab = document.getElementById('copyLabel');
+    try { await navigator.clipboard.writeText('WASH30'); lab.textContent = 'Copied'; }
+    catch { lab.textContent = 'WASH30'; }
+    haptic('tap'); sfx.tap();
+    setTimeout(() => (lab.textContent = 'Copy'), 1600);
+  });
+  const replay = document.getElementById('replay');
+  const scrim = document.getElementById('scrim');
+  const page = document.getElementById('page');
+  // The sheet surprises the user: it springs up over the order page a beat after the page has settled.
+  let sheetTimer = 0;
+  function showSheet(delay = 0) {
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(() => {
+      scrim.classList.remove('hidden');
+      sheet.classList.add('entering'); sheet.classList.remove('dismissed'); sheet.removeAttribute('aria-hidden');
+      page.setAttribute('aria-hidden', 'true'); page.inert = true;
+      idle = true; idleStart = performance.now();       // restart the tease so the card rattles as it arrives
+      setTimeout(() => sheet.classList.remove('entering'), 700);
+    }, delay);
+  }
+  document.getElementById('close').addEventListener('click', () => {
+    sheet.classList.add('dismissed'); sheet.setAttribute('aria-hidden', 'true'); scrim.classList.add('hidden');
+    page.removeAttribute('aria-hidden'); page.inert = false;
+    replay.classList.add('show');
+  });
+  scrim.addEventListener('click', () => document.getElementById('close').click());
+  replay.addEventListener('click', () => {
+    Object.assign(st, { v: { x: 0, y: 0 }, flapAlpha: 1, revealed: false, committing: false, gold: 0 });
+    fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fx.width, fx.height);
+    particles = []; lastTick = 0; lastTickT = 0;
+    sheet.classList.remove('revealed');
+    stackB.setAttribute('aria-hidden', 'true'); card.classList.remove('done');
+    card.setAttribute('aria-label', 'Wrapped gift card. Swipe the card or the slider to peel it open.');
+    replay.classList.remove('show');
+    idle = true; idleStart = performance.now();
+    thumb.classList.add('nudge'); hint.classList.remove('hidden-hint'); if (!reduceMotion) cardWrap.classList.add('float', 'tease');
+    syncSlider(); needsDraw = true;
+    showSheet(0);
+  });
+
+  window.addEventListener('resize', size);
+  window.addEventListener('orientationchange', () => setTimeout(size, 250));
+  if (window.visualViewport) visualViewport.addEventListener('resize', size);
+  size();
+  Promise.all(['card-revealed', 'wrap-layer', 'card-revealed-gold', 'text-mask'].map(n => load(`assets/${n}.png`))).then(([rev, wrap, gold, mask]) => {
+    imgs = { rev, wrap, gold, mask }; needsDraw = true;
+    showSheet(1300);
+  });
+  page.inert = false;
+  syncSlider();
+  requestAnimationFrame(loop);
+
+  // test hook for automated checks
+  window.__peel = { st, progress, commit, setCornerFromProgress, redraw: () => (needsDraw = true), stopIdle: () => { idle = false; } };
+})();
+</script>
+</body>
+</html>

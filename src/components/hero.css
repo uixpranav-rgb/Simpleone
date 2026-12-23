@@ -1,0 +1,27 @@
+/* Ink on paper. --w is the drawing's width. The hanging leg makes it lopsided, so it is moved right by --shift: the bench is what sits on
+   the centre line. */
+.hero {
+  --w: max(240px, min((100vw - 2 * var(--gutter)) / 1.165, (100svh - var(--bar) - 380px) / .533, 940px));
+  box-sizing: border-box; min-height: calc(100svh - var(--bar) - 72px); padding: 32px var(--gutter); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: clip; text-align: center;
+  color: var(--paper-ink); font: 400 16px/1.5 var(--sans); letter-spacing: -.01em; scroll-margin-top: var(--bar);
+}
+.hero p { margin: 0; max-width: none; text-wrap: balance; }
+.hero h1 { position: relative; margin: 0 0 clamp(20px, calc(var(--w) * .035), 32px); font-size: clamp(33px, calc(var(--w) * .084), 72px); font-weight: 500; line-height: 1.1; letter-spacing: -.05em; white-space: nowrap; }
+.hero h1 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.hero h1 button:focus-visible { outline: 2px solid; outline-offset: 6px; border-radius: 4px; }
+.hero h1 span { display: inline-block; white-space: pre; animation: thought-in .6s cubic-bezier(.2, .7, .2, 1) both; }
+/* the thought before, fading off above the new one */
+.hero h1 i { position: absolute; top: 0; left: 50%; translate: -50%; font-style: normal; opacity: 0; pointer-events: none; animation: thought-out .32s ease-in; }
+@keyframes thought-in { from { opacity: 0; filter: blur(8px); transform: translateY(.22em); } }
+@keyframes thought-out { from { opacity: 1; } to { opacity: 0; filter: blur(8px); transform: translateY(-.22em); } }
+.hero__ink { position: relative; left: calc(var(--w) * .082); width: var(--w); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hero__ink img, .hero__ink canvas { display: block; width: 100%; height: auto; }
+.hero__ink canvas { position: absolute; inset: 0; height: 100%; }
+:root[data-theme=dark] .hero__ink { filter: invert(1) hue-rotate(180deg) brightness(1.06); } /* white ink at night */
+.hero .hero__line { margin-top: 40px; color: var(--read-muted); animation: hero-in .9s ease .9s both; }
+.hero .hero__status { margin-top: 6px; animation: hero-in .9s ease .9s both; }
+.hero__status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #3fae5a; vertical-align: 1px; }
+@keyframes hero-in { from { opacity: 0; } }
+/* upright screens: as tall as it needs to be, so the work is not far below */
+@media (max-aspect-ratio: 1/1) { .hero { min-height: 0; padding-block: clamp(56px, 11vw, 96px) 48px; } }
+@media (prefers-reduced-motion: reduce) { .hero * { animation: none !important; } }
