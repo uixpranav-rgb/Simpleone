@@ -142,6 +142,14 @@ cases.forEach((c, idx) => {
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/work/case.css">
 <style>:root{--accent:${t.accent};--soft:${t.soft};--deep:${t.deep};--tile:${project(c)?.cover.background || t.soft}}</style>
+<!-- Microsoft Clarity: this snippet is in both index.html and scripts/build-case-studies.mjs -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxyl2744d9");
+</script>
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
